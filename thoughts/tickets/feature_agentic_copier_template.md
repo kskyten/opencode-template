@@ -3,7 +3,7 @@ type: feature
 priority: high
 created: 2025-01-15T10:30:00Z
 created_by: Opus
-status: researched
+status: planned
 tags: [copier, template, agentic, mkdocs, documentation, integration]
 keywords: [copier template, agentic system, mkdocs, good docs project, opencode agents, frontmatter schemas, git submodules]
 patterns: [template structure, documentation integration, agent definitions, workflow automation]
