@@ -14,29 +14,46 @@ The Documentation Automation System (FEATURE-001) implements a comprehensive fiv
 
 ## Summary
 
-Research reveals a **fully implemented documentation automation system** already exists in `lib/opencode-docs/template/` with complete five-stage workflow commands, TGDP template integration, and specialized documentation agents. The system follows established agentic patterns from `lib/agentic/` and integrates with a comprehensive implementation plan that provides a four-phase approach for deployment via Copier templates.
+Research reveals **significant gaps** between the ticket requirements and current implementation in `lib/opencode-docs/template/`. While the basic five-stage workflow commands exist, they are **missing critical functionality** specified in the ticket, particularly around agent integration and intelligent cross-referencing.
 
 **Key Findings:**
-- All five doc commands are implemented and ready for use
-- TGDP templates provide 25+ structured documentation types with JSON-based metadata catalog
-- Existing agentic architecture provides all necessary agents for content extraction and analysis
-- Comprehensive implementation plan exists for system deployment
-- Multi-stage workflow patterns are well-established in the agentic system
+- All five doc commands exist but **lack integration with existing agentic agents**
+- Commands do not implement **intelligent cross-referencing within documentation types**
+- Missing **automated content extraction** from test code, notebooks, and code comments
+- No **semantic relationship understanding** between documentation types
+- Limited **cross-reference detection and link generation** capabilities
+- TGDP templates provide structure but commands don't leverage them for intelligent automation
 
 ## Detailed Findings
 
-### Documentation Commands Implementation
+### Documentation Commands Implementation Status
 
-**All five workflow commands are fully implemented** in `lib/opencode-docs/template/.opencode/command/`:
+**Five workflow commands exist but lack critical functionality** in `lib/opencode-docs/template/.opencode/command/`:
 
-- **`doc-ticket.md`** - Creates structured documentation requests with type-specific questioning (`lib/opencode-docs/template/.opencode/command/doc-ticket.md:14-241`)
-- **`doc-research.md`** - Gathers comprehensive context using parallel agents (`lib/opencode-docs/template/.opencode/command/doc-research.md:23-48`)
-- **`doc-plan.md`** - Creates detailed documentation outlines with success criteria (`lib/opencode-docs/template/.opencode/command/doc-plan.md:91-112`)
-- **`doc-write.md`** - Generates documentation content following TGDP templates (`lib/opencode-docs/template/.opencode/command/doc-write.md:54-73`)
-- **`doc-review.md`** - Validates documentation against plans and templates (`lib/opencode-docs/template/.opencode/command/doc-review.md:39-147`)
+- **`doc-ticket.md`** - Basic ticket creation without agent integration (`lib/opencode-docs/template/.opencode/command/doc-ticket.md:14-241`)
+  - ❌ **Missing**: No use of existing agentic agents for context gathering
+  - ❌ **Missing**: No automated cross-reference detection during ticket creation
+  
+- **`doc-research.md`** - Manual research process, not using existing agents (`lib/opencode-docs/template/.opencode/command/doc-research.md:23-48`)
+  - ❌ **Missing**: No integration with `codebase-locator`, `codebase-analyzer`, `codebase-pattern-finder`
+  - ❌ **Missing**: No integration with `thoughts-locator`, `thoughts-analyzer`
+  - ❌ **Missing**: Manual process instead of automated agent orchestration
+  
+- **`doc-plan.md`** - Template-based planning without intelligent analysis (`lib/opencode-docs/template/.opencode/command/doc-plan.md:91-112`)
+  - ❌ **Missing**: No semantic relationship understanding between documentation types
+  - ❌ **Missing**: No suggestions for new concept documentation during planning
+  
+- **`doc-write.md`** - Basic content generation without source integration (`lib/opencode-docs/template/.opencode/command/doc-write.md:54-73`)
+  - ❌ **Missing**: No content extraction from test code using LLM analysis
+  - ❌ **Missing**: No Jupyter/Marimo notebook decomposition
+  - ❌ **Missing**: No automated code comment extraction
+  
+- **`doc-review.md`** - Manual review without intelligent validation (`lib/opencode-docs/template/.opencode/command/doc-review.md:39-147`)
+  - ❌ **Missing**: No automated cross-reference validation
+  - ❌ **Missing**: No content consistency checks according to TGDP guidelines
 
-**Specialized commands** provide type-specific workflows:
-- **`concept.md`** and **`how-to.md`** (`lib/opencode-docs/template/.opencode/command/`) offer pre-configured workflows for specific documentation types
+**Specialized commands** provide basic workflows but lack agent integration:
+- **`concept.md`** and **`how-to.md`** (`lib/opencode-docs/template/.opencode/command/`) offer simple workflows without leveraging existing agents
 
 ### TGDP Template System Integration
 
@@ -52,19 +69,21 @@ Research reveals a **fully implemented documentation automation system** already
 - API: api-reference, api-getting-started
 - Specialized: glossary, installation-guide, quickstart, terminology-system, user-personas
 
-### Agentic Architecture Integration
+### Agentic Architecture Integration Gaps
 
-**Existing agents** provide all necessary capabilities (`lib/agentic/agent/`):
-- **`codebase-analyzer.md`** - Deep code analysis for content extraction
-- **`codebase-locator.md`** - Finding relevant code components and files
-- **`codebase-pattern-finder.md`** - Locating implementation patterns and examples
-- **`thoughts-analyzer.md`** - Extracting insights from documentation and plans
-- **`thoughts-locator.md`** - Finding relevant thoughts documents
-- **`web-search-researcher.md`** - External research capabilities
+**Existing agents** provide necessary capabilities but **are not integrated** with documentation commands (`lib/agentic/agent/`):
+- **`codebase-analyzer.md`** - ❌ **Not used** by doc commands for content extraction
+- **`codebase-locator.md`** - ❌ **Not used** by doc commands for finding code components  
+- **`codebase-pattern-finder.md`** - ❌ **Not used** by doc commands for locating examples
+- **`thoughts-analyzer.md`** - ❌ **Not used** by doc commands for extracting insights
+- **`thoughts-locator.md`** - ❌ **Not used** by doc commands for finding documents
+- **`web-search-researcher.md`** - ❌ **Not used** by doc commands for external research
 
-**Documentation-specific agents** (`lib/opencode-docs/template/.opencode/agent/`):
-- **`docs-style-checker.md`** - Validates style, formatting, and accessibility
-- **`docs-template-analyzer.md`** - Ensures TGDP template compliance
+**Documentation-specific agents** exist but are also not integrated (`lib/opencode-docs/template/.opencode/agent/`):
+- **`docs-style-checker.md`** - ❌ **Not called** by review command for automated validation
+- **`docs-template-analyzer.md`** - ❌ **Not called** by write/review commands for compliance checks
+
+**Critical Gap**: The doc commands use **manual research instructions** instead of leveraging the existing sophisticated agent orchestration patterns found in `lib/agentic/command/research.md:30-50`
 
 ### Workflow State Management
 
@@ -86,25 +105,38 @@ audience: [target-audience]
 template_pack: core
 ```
 
-### Content Extraction Capabilities
+### Content Extraction Capabilities - Missing Implementation
 
-**Multi-source content extraction** is implemented through agent orchestration:
-- **Code extraction**: `codebase-locator` and `codebase-analyzer` agents extract API signatures, usage patterns, and configuration options
-- **Documentation mining**: Existing documentation analysis with conflict detection
-- **Thoughts analysis**: `thoughts-analyzer` extracts architectural decisions and implementation history
-- **Template analysis**: Specialized agents analyze TGDP templates for structure requirements
+**Multi-source content extraction** is **not implemented** in documentation commands despite available agents:
+- **Code extraction**: ❌ **Missing** - Commands don't use `codebase-locator` and `codebase-analyzer` for API extraction
+- **Test code analysis**: ❌ **Missing** - No LLM analysis to extract how-to guides from test code
+- **Documentation mining**: ❌ **Missing** - No automated existing documentation analysis  
+- **Thoughts analysis**: ❌ **Missing** - Commands don't use `thoughts-analyzer` for decision extraction
+- **Code comment extraction**: ❌ **Missing** - No extraction from inline documentation
 
-**Notebook support** is planned for Jupyter and Marimo notebooks with decomposition into separate documentation types.
+**Notebook support** is **completely missing**:
+- ❌ **Missing**: No Jupyter notebook parsing and content extraction
+- ❌ **Missing**: No Marimo notebook decomposition into documentation types
+- ❌ **Missing**: No LLM-driven content analysis from notebooks
 
-### Cross-Referencing System
+**Critical Gap**: The ticket specifically requires "Extract how-to guides from test code using LLM analysis" and "Decompose Jupyter and Marimo notebooks into separate documentation types" - neither capability is implemented.
 
-**Automated relationship management**:
-- **Ticket-to-Research**: Research documents reference source tickets via frontmatter fields
-- **Research-to-Plan**: Plans maintain references to both tickets and research documents
-- **Plan-to-Documentation**: Write command uses plan references for traceability
-- **Review references**: Reviews cross-reference all workflow artifacts
+### Cross-Referencing System - Limited Implementation
 
-**Link generation patterns**: Markdown reference syntax with file path conventions for easy navigation.
+**Basic file references exist** but lack intelligent automation:
+- **Ticket-to-Research**: ✅ **Implemented** - Research documents reference source tickets via frontmatter
+- **Research-to-Plan**: ✅ **Implemented** - Plans maintain references to tickets and research
+- **Plan-to-Documentation**: ✅ **Implemented** - Write command uses plan references
+- **Review references**: ✅ **Implemented** - Reviews cross-reference workflow artifacts
+
+**Missing intelligent cross-referencing capabilities**:
+- ❌ **Missing**: No automated cross-reference detection and link generation
+- ❌ **Missing**: No semantic relationship understanding between documentation types
+- ❌ **Missing**: No suggestions for new concept documentation during research/planning
+- ❌ **Missing**: No automated validation of content consistency according to TGDP guidelines
+- ❌ **Missing**: No intelligent cross-reference link generation within document content
+
+**Critical Gap**: The ticket requires "Automated cross-reference detection and link generation" and "Semantic relationship understanding between documentation types" - the current system only has basic file-to-file references in frontmatter, not intelligent content-level cross-referencing.
 
 ## Code References
 
@@ -164,16 +196,30 @@ template_pack: core
 - `thoughts/external-docs/copier-quickstart.md` - Copier template patterns and best practices
 - `thoughts/external-docs/mkdocs-getting-started.md` - MkDocs configuration and build processes
 
-## Open Questions
+## Critical Implementation Gaps
 
-1. **Notebook content extraction implementation**: While planned, the specific implementation for decomposing Jupyter and Marimo notebooks into documentation types needs further development.
+Based on detailed analysis of the documentation commands versus ticket requirements, the following functionality is **missing and must be implemented**:
 
-2. **Template customization interface**: How users will customize TGDP templates for project-specific needs beyond placeholder replacement.
+### High Priority - Core Agent Integration
+1. **Agent orchestration in doc-research**: Commands must use existing `codebase-locator`, `codebase-analyzer`, `codebase-pattern-finder`, `thoughts-locator`, and `thoughts-analyzer` agents instead of manual research instructions
+2. **Content extraction automation**: Implement LLM-driven extraction from test code, code comments, and existing documentation
+3. **Intelligent cross-referencing**: Add semantic relationship detection and automated link generation between documentation types
 
-3. **Cross-reference validation**: Automated validation of generated cross-references for accuracy and link integrity.
+### High Priority - Source Integration  
+4. **Jupyter/Marimo notebook support**: Complete implementation of notebook parsing and decomposition into documentation types
+5. **Test code analysis**: LLM analysis to extract how-to guides from test code as specified in ticket
+6. **Code comment extraction**: Automated extraction from inline documentation and README files
 
-4. **Integration testing**: End-to-end workflow testing across all five stages with various documentation types.
+### Medium Priority - Intelligence Features
+7. **Semantic relationship understanding**: Implement understanding between documentation types for suggestions during research/planning phases
+8. **Cross-reference validation**: Automated validation of content consistency according to TGDP guidelines
+9. **Template-driven agent selection**: Dynamic agent selection based on documentation type and TGDP template requirements
 
-5. **Performance optimization**: Scaling considerations for large projects with extensive documentation requirements.
+### Implementation Strategy Required
+- Modify `doc-research.md` to use existing three-phase agent orchestration pattern from `lib/agentic/command/research.md:30-50`
+- Integrate specialized documentation agents into review workflow
+- Add notebook parsing capabilities to research and write commands
+- Implement content extraction agents for test code and comments
+- Add semantic analysis for cross-reference generation
 
-6. **Multi-project support**: Future enhancement for cross-repository documentation workflows (explicitly deferred in current implementation).
+**Status**: The system has the foundational structure and agents available, but the documentation commands are not leveraging them as specified in the ticket requirements.

@@ -2,7 +2,7 @@
 type: feature
 priority: high
 created: 2025-10-15T10:30:00Z
-status: researched
+status: planned
 tags: [documentation, automation, tgdp, agents, commands, workflow]
 keywords: [doc-ticket, doc-research, doc-plan, doc-write, doc-review, tgdp-templates, frontmatter, metadata, cross-referencing, jupyter, marimo, mkdocs]
 patterns: [multi-stage-workflow, agent-automation, template-generation, content-extraction, semantic-relationships]
