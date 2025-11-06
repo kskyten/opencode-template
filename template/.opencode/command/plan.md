@@ -25,11 +25,14 @@ You are tasked with creating detailed implementation plans through an interactiv
    - Use the **codebase-analyzer** task to understand how the current implementation works
    - If relevant, use the **thoughts-locator** task to find any existing thoughts documents about this feature
 
-   These agents will:
-   - Find relevant source files, configs, and tests
-   - Identify the specific directories to focus on (e.g., if client is mentioned, they'll focus on apps/client/)
-   - Trace data flow and key functions
-   - Return detailed explanations with file:line references
+   These agents use Kit MCP's mandatory workflow for better context:
+   1. **open_repository** - Load codebase first
+   2. **get_file_tree** - Navigate structure
+   3. **extract_symbols** - Analyze code (cached and FAST!)
+   4. **deep_research_package** - Research libraries if needed
+   5. **Then search/analyze** - Use search tools with full context
+   
+   This ensures agents have complete codebase understanding before providing results with precise file:line references.
 
 3. **Read all files identified by research tasks**:
    - After research tasks complete, read ALL files they identified as relevant
@@ -76,20 +79,25 @@ After getting initial clarifications:
    - Use the right agent for each type of research:
 
    **For deeper investigation:**
-   - **codebase-locator** - To find more specific files (e.g., "find all files that handle [specific component]")
-   - **codebase-analyzer** - To understand implementation details (e.g., "analyze how [system] works")
-   - **codebase-pattern-finder** - To find similar features we can model after
+   - **codebase-locator** - To find more specific files (e.g., "find all files that handle [specific component]") using Kit MCP's parallel search capabilities
+   - **codebase-analyzer** - To understand implementation details (e.g., "analyze how [system] works") with Kit's efficient code searching
+   - **codebase-pattern-finder** - To find similar features we can model after, leveraging Kit's pattern matching
+   
+   **Note**: When spawning these agents, ensure they know which repository to search by providing the repository path (typically the current working directory).
 
    **For historical context:**
    - **thoughts-locator** - To find any research, plans, or decisions about this area
    - **thoughts-analyzer** - To extract key insights from the most relevant documents
 
-   Each agent knows how to:
-   - Find the right files and code patterns
+   Each codebase agent uses Kit MCP to:
+   - Perform parallel searches across the codebase efficiently
+   - Find the right files and code patterns quickly
    - Identify conventions and patterns to follow
    - Look for integration points and dependencies
    - Return specific file:line references
    - Find tests and examples
+   
+   **Repository Context**: All Kit MCP operations require knowing which repository to search. Ensure agents are provided with the repository path (typically the current working directory).
 
 3. **Wait for ALL sub-tasks to complete** before proceeding
 
@@ -275,7 +283,7 @@ Use the todowrite tool to create a structured task list for the 6 steps above, m
 
 3. **Be Thorough**:
    - Read all context files COMPLETELY before planning
-   - Research actual code patterns using parallel sub-tasks
+   - Research actual code patterns using parallel sub-tasks (agents follow Kit MCP mandatory workflow)
    - Include specific file paths and line numbers
    - Write measurable success criteria with clear automated vs manual distinction
 
@@ -364,10 +372,11 @@ When spawning research sub-tasks:
    - Expected output format
 4. **Be EXTREMELY specific about directories**:
    - Include the full path context in your prompts
-5. **Specify read-only tools** to use
-6. **Request specific file:line references** in responses
-7. **Wait for all tasks to complete** before synthesizing
-8. **Verify sub-task results**:
+5. **Trust Kit MCP workflow**: Codebase agents automatically follow mandatory workflow (open_repository → get_file_tree → extract_symbols → analyze)
+6. **Specify read-only tools** to use
+7. **Request specific file:line references** in responses
+8. **Wait for all tasks to complete** before synthesizing
+9. **Verify sub-task results**:
    - If a sub-task returns unexpected results, spawn follow-up tasks
    - Cross-check findings against the actual codebase
    - Don't accept results that seem incorrect

@@ -31,12 +31,16 @@ The user will provide a ticket for you to read and begin researching.
    - Identify all topics/components/areas you need to locate
    - Group related topics into coherent batches
    - Spawn **codebase-locator** agents in parallel for each topic group to find WHERE files and components live
+     - These agents use Kit MCP's parallel search capabilities (search_code, grep_code, semantic_search) for efficient code discovery
+     - Kit MCP requires repository context - agents should initialize with the current working directory or specified repository path
    - Simultaneously spawn **thoughts-locator** agents in parallel to discover relevant documents
    - **WAIT** for all locator agents to complete before proceeding
 
    **Phase 2 - Find Patterns (Codebase only):**
    - Based on locator results, identify patterns you need to find
    - Use **codebase-pattern-finder** agents to find examples of similar implementations
+     - These agents leverage Kit MCP's search tools to efficiently find pattern matches across the codebase in parallel
+     - Kit MCP requires repository context - agents should use the same repository path as the locator phase
    - Run multiple pattern-finders in parallel if searching for different unique patterns
    - **WAIT** for all pattern-finder agents to complete before proceeding
 
@@ -44,6 +48,8 @@ The user will provide a ticket for you to read and begin researching.
    - Using information from locators and pattern-finders, determine what needs deep analysis
    - Group analysis tasks by topic/component
    - Spawn **codebase-analyzer** agents in parallel for each topic group to understand HOW specific code works
+     - These agents follow Kit MCP's mandatory workflow: open_repository → get_file_tree → extract_symbols → deep_research_package (if needed) → analyze
+     - This ensures complete context and understanding before deep analysis
    - Spawn **thoughts-analyzer** agents in parallel to extract key insights from the most relevant documents found
    - **WAIT** for all analyzer agents to complete before synthesizing
 
@@ -52,7 +58,7 @@ The user will provide a ticket for you to read and begin researching.
    - Run agents of the same type in parallel within each phase
    - Never mix agent types in parallel execution
    - Each agent knows its job - just tell it what you're looking for
-   - Don't write detailed prompts about HOW to search - the agents already know
+   - Don't write detailed prompts about HOW to search - the agents use Kit MCP for efficient parallel searches
 
 4. **Wait for all sub-agents to complete and synthesize findings:**
    - IMPORTANT: Wait for ALL sub-agent tasks to complete before proceeding
@@ -145,6 +151,8 @@ Use the todowrite tool to create a structured task list for the 9 steps above, m
 ## Important notes:
 - Follow the three-phase sequence: Locate → Find Patterns → Analyze
 - Use parallel Task agents OF THE SAME TYPE ONLY within each phase to maximize efficiency and minimize context usage
+- **Kit MCP mandatory workflow**: ALL codebase agents follow: open_repository → get_file_tree → extract_symbols (cached!) → deep_research_package (if needed) → then search/analyze
+- **Better context = Better research**: The mandatory workflow ensures agents have full codebase understanding before providing results
 - Always run fresh codebase research - never rely solely on existing research documents
 - The thoughts/architecture directory contains important information about the codebase details
 - Focus on finding concrete file paths and line numbers for developer reference

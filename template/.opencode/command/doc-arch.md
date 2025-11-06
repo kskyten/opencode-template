@@ -22,12 +22,20 @@ For large codebases, use module/package-based analysis to prevent timeouts:
 - Scale analysis based on system complexity
 
 ### Step 2: Comprehensive Architecture Discovery
-Follow the three-phase agent orchestration pattern for systematic analysis:
+Follow the three-phase agent orchestration pattern for systematic analysis. All codebase agents (locator, pattern-finder, analyzer) leverage Kit MCP server's advanced search capabilities for efficient parallel code exploration.
+
+**Repository Context**: The codebase-locator, codebase-pattern-finder, and codebase-analyzer agents automatically use Kit MCP tools. They follow the mandatory workflow:
+1. **open_repository(path_or_url, github_token?, ref?)** - Load codebase, returns repo_id
+2. **get_file_tree(repo_id)** - Navigate structure
+3. **extract_symbols(repo_id, file_path, symbol_type?)** - Analyze code (cached!)
+4. **Then search** - Use search_code(repo_id, query, pattern), grep_code(repo_id, pattern, ...), grep_ast(repo_id, pattern, mode, ...)
+
+When spawning agents, tell them to use Kit MCP tools for codebase analysis. The agents will handle the repository initialization automatically.
 
 #### Phase 1 - Locate Architecture Components (Parallel Execution)
-Use specialized locator agents to find WHERE architectural elements exist:
+Use specialized locator agents to find WHERE architectural elements exist. These agents use Kit MCP's mandatory workflow to enable fast, parallel architecture discovery with complete context.
 
-**Spawn these codebase-locator agents in parallel:**
+**Spawn these codebase-locator agents in parallel** (tell them to use Kit MCP tools):
 - **Configuration & Dependencies**: Find configuration files, package manifests, build files, environment files
 - **Core Components**: Locate main application entry points, core business logic, service definitions
 - **Data Layer**: Find database schemas, migrations, data models, ORM configurations
@@ -38,12 +46,16 @@ Use specialized locator agents to find WHERE architectural elements exist:
 **Spawn thoughts-locator agent in parallel:**
 - Find existing architecture documentation, decision records, technical debt notes
 
+Each codebase-locator agent automatically uses Kit MCP's workflow (open_repository → get_file_tree → extract_symbols → search_code/grep_code) to efficiently find relevant files through parallel searches.
+
 **WAIT** for all locator agents to complete before proceeding to Phase 2.
 
 #### Phase 2 - Find Architectural Patterns (Parallel Execution)
-Use pattern-finder agents to discover WHAT patterns and practices exist:
+Use pattern-finder agents to discover WHAT patterns and practices exist. These agents use Kit MCP's search_code(repo_id, query, pattern), grep_code(repo_id, pattern, ...), grep_ast(repo_id, pattern, mode, ...), and extract_symbols(repo_id, file_path, symbol_type?) tools in parallel to locate pattern implementations across the codebase efficiently.
 
-**Spawn these codebase-pattern-finder agents in parallel based on Phase 1 findings:**
+Additionally, use **deep_research_package(package_name, query?)** to research external libraries and frameworks discovered in Phase 1 to understand their architecture patterns and best practices.
+
+**Spawn these codebase-pattern-finder agents in parallel based on Phase 1 findings** (tell them to use Kit MCP tools):
 - **Design Patterns**: Identify MVC, repository, factory, dependency injection patterns
 - **Security Patterns**: Find authentication, authorization, input validation, security middleware
 - **Performance Patterns**: Locate caching strategies, connection pooling, optimization techniques
@@ -51,12 +63,27 @@ Use pattern-finder agents to discover WHAT patterns and practices exist:
 - **Error Handling**: Find error handling strategies, logging patterns, monitoring integrations
 - **Code Quality**: Identify code organization patterns, naming conventions, architectural boundaries
 
+**For external dependencies discovered in Phase 1**, use deep_research_package to understand:
+- Framework architecture patterns (e.g., Django, React, Flask)
+- Library best practices and usage patterns
+- Integration approaches and common patterns
+
+Each codebase-pattern-finder agent automatically follows Kit's workflow (open_repository → get_file_tree → extract_symbols → search) to quickly identify pattern implementations with concrete code examples.
+
 **WAIT** for all pattern-finder agents to complete before proceeding to Phase 3.
 
 #### Phase 3 - Deep Architecture Analysis (Parallel Execution)
-Use analyzer agents to understand HOW the architecture works:
+Use analyzer agents to understand HOW the architecture works. These agents use Kit MCP's advanced capabilities including:
+- **extract_symbols(repo_id, file_path, symbol_type?)** - Extract functions, classes, methods
+- **find_symbol_usages(repo_id, symbol_name, symbol_type?, file_path?)** - Trace symbol usage
+- **get_file_content(repo_id, file_path | file_path[])** - Read file contents
+- **search_code(repo_id, query, pattern)** - Semantic code search
+- **grep_code(repo_id, pattern, ...)** - Pattern-based search
+- **grep_ast(repo_id, pattern, mode, ...)** - AST-based search
 
-**Spawn these analysis agents in parallel:**
+Additionally, use **deep_research_package(package_name, query?)** to understand how external dependencies are architecturally integrated and used according to their documented best practices.
+
+**Spawn these analysis agents in parallel** (tell them to use Kit MCP tools):
 - **Codebase-analyzer agents** for each major architectural area:
   - System entry points and bootstrap process
   - Data flow and transformation patterns
@@ -69,6 +96,13 @@ Use analyzer agents to understand HOW the architecture works:
   - Extract historical architectural decisions
   - Identify evolution patterns and technical debt
   - Discover documented constraints and requirements
+
+**For external dependencies**, use deep_research_package to:
+- Understand framework architecture and how the codebase follows/deviates from it
+- Identify library usage patterns and compare with best practices
+- Document integration approaches and their alignment with documentation
+
+Each codebase-analyzer agent automatically follows Kit's workflow to perform deep code analysis with precise file:line references.
 
 **WAIT** for all analyzer agents to complete before proceeding to synthesis.
 
@@ -456,6 +490,14 @@ Present a concise summary to the user including:
 - **Parallel within phases**: Run agents of same type in parallel for efficiency
 - **Comprehensive coverage**: Ensure all major architectural areas are analyzed
 - **Wait between phases**: Always wait for phase completion before proceeding
+- **Kit MCP workflow**: Codebase-locator, codebase-pattern-finder, and codebase-analyzer agents automatically use Kit MCP tools with the mandatory workflow:
+  1. open_repository(path_or_url, github_token?, ref?) → returns repo_id
+  2. get_file_tree(repo_id) → returns file tree
+  3. extract_symbols(repo_id, file_path, symbol_type?) → returns symbols (cached!)
+  4. Then use search/analysis tools: search_code, grep_code, grep_ast, find_symbol_usages, get_file_content
+- **Tell agents to use Kit MCP**: When spawning codebase agents, specify that they should use Kit MCP tools
+- **External dependency research**: Use deep_research_package(package_name, query?) to understand external libraries and frameworks
+- **Better context = Better docs**: The mandatory workflow ensures agents have full codebase context before analysis
 
 ## Error Handling
 - If codebase is too large, suggest module-based analysis approach

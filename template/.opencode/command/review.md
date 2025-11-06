@@ -19,6 +19,11 @@ You will be given instructions, followed by a review that will contain user spec
    - Identify key functionality to verify
 
 3. **Spawn parallel research tasks** to discover implementation:
+   
+   These tasks may leverage codebase agents that use Kit MCP server for efficient parallel code searching.
+   
+   **Repository Context**: Kit MCP tools require repository initialization. When spawning codebase agents (locator, pattern-finder, analyzer), ensure they initialize the repository context using the current working directory or specified repository path.
+   
    ```
    Task 1 - Verify database changes:
    Research if migration [N] was added and schema changes match plan.
@@ -130,6 +135,7 @@ Use the todowrite tool to create a structured task list for the 4 steps above, m
 4. **Think critically** - Question if the implementation truly solves the problem
 5. **Consider maintenance** - Will this be maintainable long-term?
 6. **Do not use task subagents** - All review work should be done exclusively in the main context to maintain consistency and avoid fragmentation
+7. **Trust Kit MCP workflow** - If spawning codebase agents, they automatically follow the mandatory workflow for complete context
 
 ## Validation Checklist
 

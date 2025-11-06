@@ -35,7 +35,31 @@ Ask specific, targeted questions to understand the project architecture:
    - Any existing systems to connect to?
    - Authentication/authorization requirements?
 
-### Step 2: Architecture Planning Questions
+### Step 2: Technology Research
+Use the Kit MCP server tools to research external libraries, frameworks, and technologies mentioned by the user:
+
+**Use `deep_research_package` for each technology mentioned**:
+- Tool signature: `deep_research_package(package_name: str, query?: str)`
+- Example: `deep_research_package("django", "authentication best practices")`
+- Example: `deep_research_package("react", "state management patterns")`
+- Example: `deep_research_package("tensorflow", "model deployment strategies")`
+
+**When to use deep_research_package**:
+- User mentions a framework (e.g., "I want to use Django")
+- User mentions a library (e.g., "We'll use React for the frontend")
+- User mentions a technology (e.g., "PostgreSQL for database")
+- To understand best practices for the chosen stack
+- To research integration patterns between technologies
+
+**Research focus areas**:
+- Architecture patterns recommended for the technology
+- Best practices for the specific use case
+- Common integration patterns
+- Security considerations
+- Performance optimization strategies
+- Deployment recommendations
+
+### Step 3: Architecture Planning Questions
 Dive deeper into architectural decisions:
 
 1. **System Boundaries**:
@@ -58,8 +82,8 @@ Dive deeper into architectural decisions:
    - What logging is needed?
    - Backup and disaster recovery needs?
 
-### Step 3: Documentation Structure Creation
-Based on the gathered information, create the following documentation structure in `thoughts/architecture/`:
+### Step 4: Documentation Structure Creation
+Based on the gathered information and research, create the following documentation structure in `thoughts/architecture/`:
 
 #### Core Architecture Documents
 
@@ -114,7 +138,7 @@ Based on the gathered information, create the following documentation structure 
 - Data exchange formats
 - Error handling strategies
 
-### Step 4: Document Template Generation
+### Step 5: Document Template Generation
 For each identified document, create structured markdown files with:
 
 ```markdown
@@ -153,7 +177,7 @@ tags: [relevant-architecture-tags]
 [Related documentation, research, or external resources]
 ```
 
-### Step 5: Architecture Diagram Planning
+### Step 6: Architecture Diagram Planning
 Create text-based diagram specifications that can later be converted to visual diagrams:
 
 **File**: `thoughts/architecture/diagrams.md`
@@ -184,14 +208,14 @@ Format diagram descriptions for later conversion to d2lang or mermaid:
 ```
 ```
 
-### Step 6: Integration with Existing Workflow
+### Step 7: Integration with Existing Workflow
 Ensure the architecture documentation integrates with the agentic workflow:
 
 1. **Reference in tickets**: Include architecture considerations in ticket research context
 2. **Link to plans**: Connect implementation plans to architectural decisions
 3. **Update during reviews**: Keep architecture docs current through the review process
 
-### Step 7: Documentation Validation
+### Step 8: Documentation Validation
 Before finalizing:
 1. **Review completeness**: Ensure all critical architectural areas are covered
 2. **Check consistency**: Verify decisions align across documents
@@ -205,6 +229,7 @@ Before finalizing:
 - **Extract context**: Understand the business and technical context
 - **Document assumptions**: Make implicit decisions explicit
 - **Consider evolution**: Plan for how architecture will evolve
+- **Research thoroughly**: Use `deep_research_package` for every technology, framework, or library mentioned
 
 ### Documentation Quality
 - **Clear structure**: Use consistent formatting and organization
@@ -233,6 +258,16 @@ Before finalizing:
 - For databases: "SQL or NoSQL? What are your consistency requirements?"
 - For deployment: "Cloud-native, on-premises, or hybrid deployment?"
 
+**Technology Research** (after gathering initial context):
+- Use `deep_research_package` for each technology mentioned
+- Example: If user says "Django REST API", research:
+  - `deep_research_package("django", "REST API architecture best practices")`
+  - `deep_research_package("django-rest-framework", "authentication patterns")`
+- Example: If user says "React frontend with Redux", research:
+  - `deep_research_package("react", "component architecture patterns")`
+  - `deep_research_package("redux", "state management for large applications")`
+- Use research findings to inform architecture decisions and documentation
+
 **Architectural Deep-dive**:
 - "How will you handle authentication and authorization?"
 - "What's your approach to error handling and resilience?"
@@ -246,11 +281,33 @@ Before finalizing:
 - Always validate that enough information exists to create meaningful documentation
 - Ensure all created documents have proper frontmatter and structure
 
+## Kit MCP Server Tools Reference
+
+### Available Tools for Architecture Research
+
+**deep_research_package** - Research external libraries and frameworks:
+- Signature: `deep_research_package(package_name: str, query?: str)`
+- Use for: Understanding technology architecture patterns, best practices, integration patterns
+- Example: `deep_research_package("fastapi", "microservices architecture")`
+
+**Note**: Since this is for NEW projects, code analysis tools are less relevant. Focus on:
+- Gathering requirements through questions
+- Researching technologies using `deep_research_package`
+- Creating comprehensive architecture documentation
+
+If you need to analyze EXISTING code during architecture planning:
+- `open_repository(path_or_url: str)` → returns repo_id
+- `get_file_tree(repo_id: str)` → returns file tree
+- `extract_symbols(repo_id: str, file_path: str)` → returns symbols (cached!)
+- `search_code(repo_id: str, query: str, pattern: str = "*.py")` → search codebase
+- `grep_code(repo_id: str, pattern: str, ...)` → pattern matching in code
+- `find_symbol_usages(repo_id: str, symbol_name: str, ...)` → find where symbols are used
+
 ## Integration with Workflow
 This command creates the foundation for:
-1. **Research phase**: Architecture docs guide technical research priorities
-2. **Planning phase**: Implementation plans reference architectural decisions
-3. **Execution phase**: Code follows architectural patterns and decisions
+1. **Research phase**: Architecture docs guide technical research priorities, `deep_research_package` findings inform decisions
+2. **Planning phase**: Implementation plans reference architectural decisions and researched best practices
+3. **Execution phase**: Code follows architectural patterns and decisions from research
 4. **Review phase**: Architecture compliance is verified during reviews
 
 **user_input**
