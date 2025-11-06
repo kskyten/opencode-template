@@ -1,0 +1,9 @@
+{
+  "name": "opencode-scripts",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "gray-matter": "^4.0.3",
+    "openai": "^6.8.1"
+  }
+}

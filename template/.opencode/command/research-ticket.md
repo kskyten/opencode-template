@@ -59,31 +59,44 @@ Organize information to guide the Deep Research run.
 - Key decisions already made: technology constraints, preferred stack, evaluation criteria
 
 ### Step 5: Deep Research Prompt Creation
-Create the prompt file at: `thoughts/research-tickets/deep_<subject>.md`
+Create the prompt file at: `thoughts/research/deep_<subject>.md`
 
-Use this template structure:
+Use this template structure (YAML frontmatter):
 
-```markdown
+YAML example:
+
+```yaml
 ---
 type: research
+research_doc_type: deep_research
 priority: [high|medium|low]
 created: [ISO date]
 status: created
 tags: [relevant-tags]
-keywords: [comma-separated keywords]
-patterns: [comma-separated patterns]
+keywords: [keyword-1, keyword-2]
+patterns: [pattern-1, pattern-2]
 
-deep_research:
-  provider: openai
-  product: deep-research
-  depth: [shallow|standard|deep]
-  iteration_limit: [1-5]
-  timebox_minutes: [15|30|60]
-  browsing: true
-  citation_style: [links|apa|mla]
-  allowed_domains: []
-  disallowed_domains: []
-  output_format: [outline|brief|report|bullets]
+# Deep Research configuration (flat keys parsed by runner)
+research_model: [o3-deep-research|o4-mini-deep-research]
+web_search: true
+code_interpreter: true
+vector_store_ids: [vs_xxx, vs_yyy]
+# Optional MCP connections (paired by index)
+mcp_server_labels: [label1, label2]
+mcp_server_urls: [https://mcp1.example.com, https://mcp2.example.com]
+mcp_require_approval: never
+max_tool_calls: 150
+reasoning_summary: auto
+
+# Domain and output constraints
+allowed_domains: [openai.com, arxiv.org]
+disallowed_domains: []
+output_format: [outline|brief|report|bullets]
+citation_style: [links|apa|mla]
+freshness: "last 12 months"
+timebox_minutes: 45
+iteration_limit: 3
+extra_instructions: "Optional additional guidance"
 ---
 
 # RESEARCH-XXX: [Descriptive Title]
@@ -134,6 +147,7 @@ deep_research:
 ## Open Questions for Requester
 - [unresolved clarification]
 ```
+
 
 ### Step 6: Validation & Confirmation
 Before finalizing:
