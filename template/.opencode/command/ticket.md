@@ -141,6 +141,11 @@ status: open
 tags: [relevant-tags]
 keywords: [comma-separated keywords for research]
 patterns: [comma-separated patterns to search for]
+reach: [number per time period, e.g., users/month]
+impact: [numeric impact value]
+impact_unit: [metric, e.g., conversion_pct|revenue_usd_month|hours_saved_month|error_rate_reduction_pct]
+confidence: [0-1]
+effort: [person-weeks]
 ---
 
 # [TYPE-XXX]: [Descriptive Title]
@@ -252,6 +257,11 @@ status: open
 tags: [auth, login, validation]
 keywords: [login, validateCredentials, error message, authentication]
 patterns: [error handling, validation logic, user feedback]
+reach: 8000
+impact: 25
+impact_unit: failed_logins_recovered_pct
+confidence: 0.8
+effort: 0.5
 ---
 
 # BUG-001: Login validation error message not displayed
@@ -314,6 +324,11 @@ status: open
 tags: [ui, dashboard, analytics]
 keywords: [dashboard, analytics, chart, metrics]
 patterns: [data visualization, real-time updates, responsive design]
+reach: 2000
+impact: 3000
+impact_unit: revenue_usd_month
+confidence: 0.6
+effort: 3
 ---
 
 # FEATURE-002: Add analytics dashboard for user metrics
