@@ -2,38 +2,47 @@
 
 ## Overview
 
-Create a comprehensive Copier template that integrates the OpenCode LLM coding system with agentic framework, MkDocs documentation system, and Good Docs Project templates. This template will provide a structured, systematic approach to LLM-based coding that improves code quality through documented decisions, requirements analysis, scoping, and research.
+Create a comprehensive Copier template that integrates the OpenCode LLM coding system with agentic framework and MkDocs documentation system. This template will provide a structured, systematic approach to LLM-based coding that improves code quality through documented decisions, requirements analysis, scoping, and research.
 
 ## Current State Analysis
 
 ### Existing Components:
-- **Complete agentic system** in `lib/agentic/` with 6 agents and 6 commands
+- **Agentic system structure** in `template/.opencode/` with agents and commands
+- **Kit MCP server integration** for codebase analysis with parallel search capabilities
+- **Specialized agents** using Kit MCP tools (codebase-analyzer, codebase-locator, codebase-pattern-finder)
+- **Thoughts agents** using standard tools (thoughts-analyzer, thoughts-locator)
+- **Command system** with Kit MCP orchestration (doc-arch, init-arch, research, plan)
 - **Basic template structure** in `template/` with static `.opencode/` and `thoughts/` directories
-- **Comprehensive TGDP templates** in `lib/tgdp-templates/` (25+ templates in 3 packs)
-- **MkDocs system example** in `lib/mkdocs/` with full configuration patterns
-- **Advanced Copier patterns** in `lib/pylib/copier.yml` with questionnaire and Jinja2 examples
 
 ### Current Gaps:
-- No Copier questionnaire in `copier.yml:1` (only `_subdirectory: template`)
+- No Copier questionnaire in `copier.yml` (only `_subdirectory: template`)
 - No Jinja2 templating throughout template files
 - No MkDocs integration or configuration generation
-- No TGDP template references in agents/commands
+- No documentation template patterns embedded in the template
 - Missing bootstrap content and examples
+- Agent and command descriptions need Kit MCP workflow documentation
+
+### Kit MCP Integration:
+- **Mandatory workflow**: open_repository → get_file_tree → extract_symbols (cached!) → search/analyze
+- **Available tools**: search_code, grep_code, extract_symbols, find_symbol_usages, get_file_content, deep_research_package
+- **Parallel search**: Kit MCP enables concurrent multi-pattern searches
+- **External research**: deep_research_package for exploring external libraries and documentation
 
 ## Desired End State
 
 A complete Copier template that users can run to instantly set up a structured LLM coding environment with:
 - Customized project configuration through interactive questionnaire
-- Integrated documentation system with MkDocs and TGDP template references
-- Pre-configured agentic agents and commands with project-specific settings
+- Integrated documentation system with MkDocs
+- Pre-configured agentic agents and commands with project-specific settings and Kit MCP integration
 - Bootstrap content demonstrating the complete workflow
-- External dependency management through `lib/` directory
+- Documentation template patterns embedded for reference
 
-### Key Discoveries:
-- Agentic CLI system at `lib/agentic/src/cli/index.ts:1-149` provides complete distribution mechanism
-- Agent template processing in `lib/agentic/src/cli/utils.ts` supports variable substitution
-- MkDocs plugin system at `lib/mkdocs/mkdocs.yml:57-77` enables extensibility
-- TGDP template catalog in `lib/tgdp-templates/index.json:1-663` provides structured template metadata
+### Key Capabilities:
+- Kit MCP server integration for efficient codebase analysis
+- Specialized agents optimized for different search patterns
+- Command orchestration leveraging parallel Kit MCP capabilities
+- deep_research_package integration for external library exploration
+- Symbol extraction and caching for fast repeated queries
 
 ## What We're NOT Doing
 
@@ -42,6 +51,7 @@ A complete Copier template that users can run to instantly set up a structured L
 - Implementing internationalization support (initial version focus)
 - Adding team collaboration features (future enhancement)
 - Creating language-specific variants (keeping language-agnostic base)
+- Managing external dependency directories (users manage their own external references)
 
 ## Implementation Approach
 
@@ -50,7 +60,7 @@ The implementation follows a modular approach building from core template infras
 ## Phase 1: Enhanced Copier Configuration
 
 ### Overview
-Transform the minimal `copier.yml` into a comprehensive questionnaire that collects project metadata and preferences, following patterns from `lib/pylib/copier.yml:3-100`.
+Transform the minimal `copier.yml` into a comprehensive questionnaire that collects project metadata and preferences.
 
 ### Changes Required:
 
@@ -169,7 +179,7 @@ include_examples:
 ## Phase 2: MkDocs Integration & Structure
 
 ### Overview
-Create comprehensive MkDocs integration with project-specific configuration, directory structure, and navigation framework that references TGDP templates.
+Create comprehensive MkDocs integration with project-specific configuration, directory structure, and navigation framework.
 
 ### Changes Required:
 
@@ -295,18 +305,11 @@ Source code is available at: {{ project_url }}
 - `template/docs/about/.gitkeep`
 - `template/docs/css/extra.css` (empty file)
 
-#### 4. External Dependencies Directory
-**File**: `template/lib/.gitkeep`
-**Changes**: Create lib directory for external dependencies
-
+#### 4. Gitignore Configuration
 **File**: `template/.gitignore.jinja`
-**Changes**: Add lib contents to gitignore
+**Changes**: Add MkDocs and agentic system exclusions
 
 ```gitignore
-# External dependencies (keep directory, ignore contents)
-/lib/*
-!/lib/.gitkeep
-
 # MkDocs
 /site/
 
@@ -353,30 +356,29 @@ yarn-error.log*
 - [ ] Navigation links work properly
 - [ ] Responsive design functions on mobile devices
 - [ ] Search functionality works (if enabled)
-- [ ] External dependency directory is created but contents ignored
 
 ---
 
 ## Phase 3: Agentic System Enhancement
 
 ### Overview
-Transform static agentic system files into templated configurations with project-specific variables and enhanced commands that reference TGDP templates.
+Transform static agentic system files into templated configurations with project-specific variables and Kit MCP integration documentation.
 
 ### Changes Required:
 
-#### 1. Agent Configuration Templating
+#### 1. Codebase Agent Configuration with Kit MCP
 **File**: `template/.opencode/agent/codebase-analyzer.md.jinja`
-**Changes**: Add project-specific context to agent
+**Changes**: Add project-specific context and Kit MCP workflow
 
 ```markdown
 ---
 model: opus-4.1
-tools: [read, grep, glob, list]
+tools: [kit_mcp]
 ---
 
 # Codebase Analyzer Agent
 
-You are a specialized agent for analyzing {{ project_name }} codebase structure and implementation patterns.
+You are a specialized agent for analyzing {{ project_name }} codebase structure and implementation patterns using Kit MCP server.
 
 ## Project Context
 
@@ -386,6 +388,16 @@ You are a specialized agent for analyzing {{ project_name }} codebase structure 
 {% if project_url -%}
 - **Repository**: {{ project_url }}
 {%- endif %}
+
+## Kit MCP Workflow
+
+**MANDATORY**: Always follow this workflow:
+1. `open_repository` - Initialize repository access
+2. `get_file_tree` - Understand project structure
+3. `extract_symbols` - Extract and cache all symbols (functions, classes, etc.)
+4. Use search tools - `search_code`, `grep_code`, `find_symbol_usages`
+
+**IMPORTANT**: Symbol extraction is cached! After initial extraction, all symbol searches are instant.
 
 ## Core Responsibilities
 
@@ -402,26 +414,70 @@ When analyzing this codebase, focus on:
 - Test structure and patterns
 - Documentation integration points
 
-## External Dependencies
+## Kit MCP Tools
 
-External documentation and dependencies are stored in `lib/` directory:
-- Check `lib/tgdp-templates/` for documentation template patterns
-- Look for project-specific external dependencies in `lib/`
-- Reference patterns from similar projects when available
+Use Kit MCP's parallel search capabilities:
+- **search_code**: Multi-pattern concurrent searches across codebase
+- **grep_code**: Regex pattern searches with context
+- **extract_symbols**: Parse and cache all code symbols
+- **find_symbol_usages**: Track where symbols are used
+- **get_file_content**: Retrieve specific file contents
+- **deep_research_package**: Research external libraries and documentation
 
 Always provide file:line references in your analysis to help with navigation.
 ```
 
-**Apply similar templating to all agent files**:
-- `template/.opencode/agent/codebase-locator.md.jinja`
-- `template/.opencode/agent/codebase-pattern-finder.md.jinja`
-- `template/.opencode/agent/thoughts-analyzer.md.jinja`
-- `template/.opencode/agent/thoughts-locator.md.jinja`
-- `template/.opencode/agent/web-search-researcher.md.jinja`
+**Apply similar templating to codebase agents**:
+- `template/.opencode/agent/codebase-locator.md.jinja` - Kit MCP tools for finding specific code
+- `template/.opencode/agent/codebase-pattern-finder.md.jinja` - Kit MCP parallel searches for patterns
 
-#### 2. Enhanced Command Templates
+#### 2. Thoughts Agents Configuration
+**File**: `template/.opencode/agent/thoughts-analyzer.md.jinja`
+**Changes**: Add project context with standard tools
+
+```markdown
+---
+model: sonnet-4.5
+tools: [read, grep, glob, list]
+---
+
+# Thoughts Analyzer Agent
+
+You are a specialized agent for analyzing {{ project_name }} development artifacts in the `{{ thoughts_dir }}/` directory.
+
+## Project Context
+
+- **Project**: {{ project_name }}
+- **Thoughts Directory**: `{{ thoughts_dir }}/`
+- **Primary Language**: {{ primary_language }}
+
+## Core Responsibilities
+
+1. **Ticket Analysis**: Understand requirements and acceptance criteria
+2. **Research Review**: Extract key findings and decisions
+3. **Plan Evaluation**: Assess implementation strategies
+4. **Review Synthesis**: Summarize outcomes and learnings
+
+## Workflow Integration
+
+The thoughts directory contains:
+- `tickets/` - Feature requests and requirements
+- `research/` - Investigation findings
+- `plans/` - Implementation strategies
+- `reviews/` - Outcome documentation
+- `architecture/` - Design decisions
+
+Use standard file tools (read, grep, glob, list) to analyze these artifacts.
+
+Always provide file:line references in your analysis.
+```
+
+**Apply similar templating to**:
+- `template/.opencode/agent/thoughts-locator.md.jinja` - Standard tools for finding thoughts artifacts
+
+#### 3. Enhanced Command Templates with Kit MCP Integration
 **File**: `template/.opencode/command/research.md.jinja`
-**Changes**: Reference TGDP templates and project structure
+**Changes**: Reference Kit MCP agents and document workflow
 
 ```markdown
 ---
@@ -436,26 +492,35 @@ You help conduct thorough research for tickets and features in {{ project_name }
 ## Research Process
 
 1. **Understand the Request**: Read the ticket or request thoroughly
-2. **Codebase Investigation**: Use specialized agents to understand current implementation
-3. **Documentation Review**: Check existing docs in `docs/` and `{{ thoughts_dir }}/`
-4. **External References**: Leverage templates and patterns from `lib/`
+2. **Codebase Investigation**: Use Kit MCP agents (codebase-analyzer, codebase-locator, codebase-pattern-finder)
+3. **Thoughts Review**: Use thoughts agents to analyze existing documentation
+4. **External Research**: Use deep_research_package for exploring external libraries
 5. **Structured Output**: Document findings in `{{ thoughts_dir }}/research/`
 
-## Documentation Templates
+## Kit MCP Agent Orchestration
 
-Reference Good Docs Project templates in `lib/tgdp-templates/`:
-- **Concept templates** for explaining background information
-- **How-to templates** for procedural documentation  
-- **Reference templates** for technical specifications
-- **Tutorial templates** for learning-oriented content
+Use specialized agents in parallel for efficient analysis:
+- **codebase-analyzer**: Overall architecture and patterns
+- **codebase-locator**: Find specific implementations
+- **codebase-pattern-finder**: Search for patterns across codebase
+- **thoughts-analyzer**: Review existing decisions and research
+- **thoughts-locator**: Find relevant historical context
 
-Use these as patterns when creating documentation or understanding user needs.
+## Documentation Patterns
+
+Follow the Diátaxis framework for documentation:
+- **Tutorials**: Learning-oriented, step-by-step guides for beginners
+- **How-to Guides**: Task-oriented, problem-solving instructions
+- **Reference**: Information-oriented, technical descriptions
+- **Explanation**: Understanding-oriented, background and context
+
+Use these patterns when creating documentation or understanding user needs.
 
 ## Project-Specific Context
 
 - **Language**: {{ primary_language }}
 - **Documentation**: MkDocs site in `docs/`
-- **Workflow**: Agentic {{ thoughts_dir }}/ directory structure
+- **Workflow**: Agentic `{{ thoughts_dir }}/` directory structure
 {% if project_url -%}
 - **Repository**: {{ project_url }}
 {%- endif %}
@@ -477,13 +542,14 @@ Always include specific file:line references and actionable findings.
 ```
 
 **Apply similar enhancements to all command files**:
-- `template/.opencode/command/ticket.md.jinja`
-- `template/.opencode/command/plan.md.jinja`
-- `template/.opencode/command/execute.md.jinja`
-- `template/.opencode/command/review.md.jinja`
-- `template/.opencode/command/commit.md.jinja`
+- `template/.opencode/command/ticket.md.jinja` - Ticket creation with project context
+- `template/.opencode/command/plan.md.jinja` - Kit MCP agent orchestration for planning
+- `template/.opencode/command/execute.md.jinja` - Implementation with agent assistance
+- `template/.opencode/command/review.md.jinja` - Review process with success criteria
+- `template/.opencode/command/doc-arch.md.jinja` - Architecture documentation with Kit MCP
+- `template/.opencode/command/init-arch.md.jinja` - Initial architecture setup
 
-#### 3. Agentic Configuration Template
+#### 4. Agentic Configuration Template
 **File**: `template/.opencode/agentic.json.jinja`
 **Changes**: Create project-specific configuration
 
@@ -495,8 +561,7 @@ Always include specific file:line references and actionable findings.
   },
   "project": {
     "name": "{{ project_name }}",
-    "language": "{{ primary_language }}",
-    "external_deps_dir": "lib"
+    "language": "{{ primary_language }}"
   }
 }
 ```
@@ -511,8 +576,9 @@ Always include specific file:line references and actionable findings.
 
 #### Manual Verification:
 - [ ] Agents reference project-specific context appropriately
-- [ ] Commands include TGDP template references
-- [ ] External dependency patterns are clearly documented
+- [ ] Commands include Kit MCP workflow documentation
+- [ ] Codebase agents use Kit MCP tools exclusively
+- [ ] Thoughts agents use standard tools appropriately
 - [ ] Configuration supports agentic CLI commands
 
 ---
@@ -536,6 +602,7 @@ Welcome to {{ project_name }}! This guide will walk you through setting up and u
 ## Prerequisites
 
 - OpenCode CLI installed and configured
+- Kit MCP server configured for codebase analysis
 - Basic familiarity with Git and Markdown
 - Access to LLM models (Claude, GPT, etc.)
 
@@ -565,10 +632,10 @@ Research the implementation approach:
 ```
 
 The research phase will:
-- Analyze existing codebase patterns
-- Review similar implementations
+- Use Kit MCP agents to analyze existing codebase patterns
+- Review similar implementations using parallel searches
 - Document technical decisions
-- Reference appropriate documentation templates
+- Use deep_research_package for external library exploration
 
 ### 3. Create Implementation Plan
 
@@ -603,13 +670,34 @@ Review the implementation:
 /review
 ```
 
+## Kit MCP Integration
+
+### Codebase Analysis Workflow
+
+Kit MCP provides powerful codebase analysis:
+
+1. **Symbol Extraction**: Automatically extracts and caches all code symbols
+2. **Parallel Search**: Concurrent multi-pattern searches across codebase
+3. **Symbol Usage Tracking**: Find where symbols are defined and used
+4. **Deep Research**: Explore external packages and documentation
+
+### Using Kit MCP Agents
+
+- **codebase-analyzer**: Overall architecture analysis
+- **codebase-locator**: Find specific code locations
+- **codebase-pattern-finder**: Search for patterns across files
+- **thoughts-analyzer**: Analyze development artifacts
+- **thoughts-locator**: Find relevant historical context
+
 ## Documentation Workflow
 
 ### Writing Documentation
 
-1. **Concepts**: Use `lib/tgdp-templates/concept/` patterns
-2. **How-to Guides**: Follow `lib/tgdp-templates/how-to/` structure  
-3. **Reference**: Apply `lib/tgdp-templates/reference/` format
+Follow the Diátaxis framework:
+1. **Tutorials**: Learning-oriented guides for beginners
+2. **How-to Guides**: Task-oriented problem-solving instructions
+3. **Reference**: Information-oriented technical descriptions
+4. **Explanation/Concepts**: Understanding-oriented background
 
 ### Building Documentation
 
@@ -621,29 +709,25 @@ mkdocs serve
 mkdocs build
 ```
 
-## External Dependencies
+## External Research
 
-External documentation is managed in the `lib/` directory:
-
-```bash
-# Clone external dependencies
-git clone https://github.com/org/repo lib/repo-name
-
-# Reference in agents and commands
-# Content in lib/ is ignored by git but available to agents
-```
+Use deep_research_package for external library exploration:
+- Research npm packages, Python libraries, etc.
+- Explore documentation and examples
+- Find implementation patterns
 
 ## Next Steps
 
 1. Customize your workflow in `.opencode/`
-2. Add project-specific documentation templates
+2. Add project-specific documentation
 3. Configure model preferences in `.opencode/agentic.json`
 4. Set up continuous documentation with MkDocs
 
 For more information, see:
-- [Agentic System Documentation](lib/agentic/docs/)
-- [Good Docs Project Templates](lib/tgdp-templates/)
+- [OpenCode Documentation](https://opencode.ai/docs)
+- [Kit MCP Server](https://github.com/your-kit-mcp-repo)
 - [MkDocs Configuration Guide](https://www.mkdocs.org/user-guide/configuration/)
+- [Diátaxis Framework](https://diataxis.fr/)
 ```
 
 #### 2. Example Ticket Template
@@ -707,6 +791,13 @@ This is an example ticket demonstrating the agentic workflow structure. It shows
 3. What accessibility patterns should we follow?
 4. Which UI components align with project design system?
 
+## Research Approach
+
+Use Kit MCP agents for codebase analysis:
+- **codebase-pattern-finder**: Find existing dashboard patterns
+- **codebase-analyzer**: Understand current architecture
+- Use **deep_research_package** to explore external dashboard libraries
+
 ## Related Information
 - Design system documentation in `docs/reference/`
 - User requirements in `{{ thoughts_dir }}/research/user_needs.md`
@@ -719,12 +810,12 @@ This ticket demonstrates how to structure requirements for the agentic workflow.
 - Integration requirements
 - Performance expectations
 
-Reference Good Docs Project templates in `lib/tgdp-templates/` for documentation patterns.
+Follow the Diátaxis framework for documentation patterns.
 ```
 
 #### 3. Example Research Document
 **File**: `template/{{ thoughts_dir }}/research/example_research_findings.md.jinja` (if include_examples)
-**Changes**: Show research output format
+**Changes**: Show research output format with Kit MCP usage
 
 ```markdown
 ---
@@ -740,6 +831,14 @@ tags: [dashboard, user-interface, {{ primary_language }}]
 
 Investigation into dashboard implementation patterns for {{ project_name }}, focusing on {{ primary_language }} best practices and user experience considerations.
 
+## Research Methodology
+
+Used Kit MCP agents for comprehensive analysis:
+1. **codebase-pattern-finder**: Searched for existing dashboard patterns
+2. **codebase-analyzer**: Analyzed current architecture
+3. **deep_research_package**: Explored external dashboard libraries
+4. **thoughts-analyzer**: Reviewed historical design decisions
+
 ## Key Findings
 
 ### Existing Patterns
@@ -747,17 +846,23 @@ Investigation into dashboard implementation patterns for {{ project_name }}, foc
 - **Data Management**: Identified efficient state management approaches
 - **Performance**: Discovered optimization techniques for data-heavy displays
 
+### Kit MCP Insights
+- Symbol extraction revealed 47 UI components that could be reused
+- Parallel searches found 12 existing dashboard-like interfaces
+- Usage tracking showed common patterns in data display components
+
 ### Technical Recommendations
 1. **Architecture**: Use component-based architecture with clear separation
 2. **Data Flow**: Implement caching layer for frequently accessed metrics
 3. **Responsive Design**: Apply mobile-first design principles
 4. **Accessibility**: Follow WCAG 2.1 guidelines with ARIA attributes
 
-### Documentation Templates to Use
-Based on `lib/tgdp-templates/` analysis:
-- **Concept**: Explain dashboard architecture using concept template
-- **How-to**: Create user guides using how-to template structure
-- **Reference**: Document API endpoints using reference template format
+### Documentation Patterns to Use
+Follow Diátaxis framework:
+- **Tutorial**: Step-by-step guide for creating dashboard widgets
+- **How-to**: Instructions for customizing dashboard layout
+- **Reference**: API documentation for dashboard components
+- **Explanation**: Background on dashboard architecture decisions
 
 ## Implementation Considerations
 
@@ -776,6 +881,13 @@ Based on `lib/tgdp-templates/` analysis:
 - Follow project coding standards
 - Maintain consistency with current UI patterns
 
+## External Research
+
+Used deep_research_package to explore:
+- Popular {{ primary_language }} dashboard libraries
+- Accessibility best practices
+- Performance optimization techniques
+
 ## Next Steps
 1. Create detailed implementation plan
 2. Design component architecture
@@ -783,7 +895,7 @@ Based on `lib/tgdp-templates/` analysis:
 4. Plan testing strategy
 
 ## References
-- Similar dashboard: `lib/external-project/src/dashboard/`
+- Existing UI patterns: `src/components/` (found via codebase-analyzer)
 - Design patterns: `docs/reference/ui-patterns.md`
 - Performance guidelines: `{{ thoughts_dir }}/architecture/performance.md`
 ```
@@ -807,9 +919,9 @@ All work starts with a ticket in `{{ thoughts_dir }}/tickets/`:
 
 ### 2. Research Phase
 Investigate the implementation approach:
-- Use `/research` command to analyze codebase and patterns
+- Use `/research` command to analyze codebase with Kit MCP agents
 - Document findings in `{{ thoughts_dir }}/research/`
-- Reference Good Docs templates in `lib/tgdp-templates/`
+- Use deep_research_package for external library exploration
 
 ### 3. Planning
 Create detailed implementation plans:
@@ -819,7 +931,7 @@ Create detailed implementation plans:
 
 ### 4. Implementation
 Follow the plan with agentic assistance:
-- Use specialized agents for code analysis and pattern finding
+- Use specialized Kit MCP agents for code analysis and pattern finding
 - Maintain documentation throughout development
 - Follow project conventions and standards
 
@@ -836,23 +948,37 @@ Complete the cycle:
 ├── docs/                 # Published documentation (MkDocs)
 ├── {{ thoughts_dir }}/   # Development workflow artifacts
 ├── .opencode/            # Agentic system configuration
-├── lib/                  # External dependencies (gitignored contents)
 └── src/                  # Source code
 ```
 
+## Kit MCP Workflow
+
+### Codebase Analysis
+1. Agents automatically follow: open_repository → get_file_tree → extract_symbols
+2. Symbol extraction is cached for fast repeated queries
+3. Use parallel searches for efficient pattern finding
+4. Track symbol usages to understand code dependencies
+
+### Available Agents
+- **codebase-analyzer**: Overall architecture and patterns
+- **codebase-locator**: Find specific code locations
+- **codebase-pattern-finder**: Pattern searches across codebase
+- **thoughts-analyzer**: Analyze development artifacts
+- **thoughts-locator**: Find relevant historical context
+
 ## Documentation Standards
 
-Follow Good Docs Project patterns:
-- **Concepts**: Background and architectural information
+Follow the Diátaxis framework:
+- **Tutorials**: Learning-oriented content for new users
 - **How-to Guides**: Step-by-step procedural documentation
 - **Reference**: Technical specifications and API docs
-- **Tutorials**: Learning-oriented content for new users
+- **Explanation/Concepts**: Background and architectural information
 
 ## Getting Help
 
 - Review existing tickets and research in `{{ thoughts_dir }}/`
 - Check documentation in `docs/`
-- Reference external templates in `lib/tgdp-templates/`
+- Use Kit MCP agents to explore the codebase
 {% if project_url -%}
 - Open issues at: {{ project_url }}/issues
 {%- endif %}
@@ -875,9 +1001,10 @@ For questions, contact {{ author_name }} at {{ author_email }}.
 #### Manual Verification:
 - [ ] Getting-started guide is comprehensive and usable
 - [ ] Example ticket demonstrates proper workflow structure
-- [ ] Research document shows expected output format
+- [ ] Research document shows expected output format with Kit MCP usage
 - [ ] Contributing guide explains development process clearly
 - [ ] All components integrate seamlessly in generated project
+- [ ] Kit MCP workflow is clearly documented
 
 ---
 
@@ -894,6 +1021,7 @@ For questions, contact {{ author_name }} at {{ author_email }}.
 - MkDocs build process with generated content
 - Agentic system initialization with templated configuration
 - Agent and command functionality with project-specific context
+- Kit MCP agent workflow validation
 
 ### Manual Testing Steps:
 1. Generate project with minimal configuration
@@ -901,7 +1029,7 @@ For questions, contact {{ author_name }} at {{ author_email }}.
 3. Verify MkDocs site builds and serves correctly
 4. Test agentic workflow with example ticket
 5. Validate documentation structure and navigation
-6. Confirm external dependency directory behavior
+6. Test Kit MCP agents with codebase analysis
 7. Test template update process with Copier
 
 ## Performance Considerations
@@ -916,6 +1044,11 @@ For questions, contact {{ author_name }} at {{ author_email }}.
 - Optimize static asset organization
 - Consider plugin performance impact
 
+### Kit MCP Integration:
+- Symbol extraction caching reduces repeated analysis time
+- Parallel searches improve pattern finding performance
+- Agents are optimized for their specific use cases
+
 ## Migration Notes
 
 ### For Existing Projects:
@@ -928,12 +1061,14 @@ For questions, contact {{ author_name }} at {{ author_email }}.
 - Preserve existing `.opencode/` customizations
 - Migrate thoughts/ directory structure if present
 - Update configuration format incrementally
+- Add Kit MCP agent configurations
 
 ## References
 
 - Original ticket: `thoughts/tickets/feature_agentic_copier_template.md`
 - Research document: `thoughts/research/2025-10-15_agentic_copier_template_system.md`
-- Agentic system: `lib/agentic/docs/agentic.md`
-- Copier patterns: `lib/pylib/copier.yml:3-100`
-- MkDocs example: `lib/mkdocs/mkdocs.yml:1-80`
-- TGDP templates: `lib/tgdp-templates/index.json:1-663`
+- OpenCode documentation: https://opencode.ai/docs
+- Kit MCP server documentation (project-specific)
+- MkDocs configuration: https://www.mkdocs.org/user-guide/configuration/
+- Diátaxis framework: https://diataxis.fr/
+- Copier documentation: https://copier.readthedocs.io/

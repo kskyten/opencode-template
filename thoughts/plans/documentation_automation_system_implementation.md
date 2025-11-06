@@ -7,24 +7,31 @@ Implement a comprehensive documentation automation system that transforms the ex
 ## Current State Analysis
 
 ### Existing Infrastructure:
-- **Five documentation commands** exist in `lib/opencode-docs/template/.opencode/command/` but lack agent integration
-- **Six sophisticated agents** in `lib/agentic/agent/` with established three-phase orchestration patterns
-- **25+ TGDP templates** in `lib/tgdp-templates/` with structured metadata catalog
-- **Three-phase agent workflow** pattern established in `lib/agentic/command/research.md:30-50`
+- **Five documentation commands** exist in `template/.opencode/command/` but lack full agent integration
+- **Codebase agents** in `template/.opencode/agent/` use Kit MCP server with mandatory workflow pattern
+- **Thoughts agents** in `template/.opencode/agent/` use standard OpenCode tools for thoughts/ directory analysis
+- **Three-phase agent workflow** pattern established in existing commands (research.md, plan.md)
 - **Frontmatter metadata system** for workflow state management
 
+### Kit MCP Integration:
+- **Codebase agents** (codebase-analyzer, codebase-locator, codebase-pattern-finder) use Kit MCP tools exclusively
+- **Mandatory workflow**: open_repository → get_file_tree → extract_symbols (cached!) → search/analyze
+- **Available tools**: search_code, grep_code, extract_symbols, find_symbol_usages, get_file_content, deep_research_package
+- **Parallel search**: Kit MCP enables efficient parallel codebase analysis
+- **External research**: deep_research_package for researching external libraries and frameworks
+
 ### Critical Gaps Identified:
-- Commands use manual instructions instead of existing agent orchestration
+- Commands use manual instructions instead of full agent orchestration
 - No automated content extraction from notebooks, test code, or comments
 - Missing intelligent cross-referencing and semantic relationship detection
 - No dynamic TGDP template integration in workflow
 - Limited validation and consistency checking capabilities
 
 ### Key Discoveries:
-- Agent orchestration pattern: Locate → Find Patterns → Analyze (`lib/agentic/command/research.md:30-50`)
-- TGDP template metadata: Structured JSON catalog with programmatic access (`lib/tgdp-templates/index.json:1-663`)
-- Frontmatter schema: Established workflow state tracking (`lib/agentic/command/ticket.md:141`)
-- Documentation-specific agents: Existing but not integrated (`lib/opencode-docs/template/.opencode/agent/`)
+- Agent orchestration pattern: Locate → Find Patterns → Analyze (from template/.opencode/command/research.md)
+- Kit MCP workflow: All codebase agents must use open_repository, get_file_tree, extract_symbols before analysis
+- Frontmatter schema: Established workflow state tracking in command templates
+- Documentation-specific agents: Exist in template/.opencode/agent/ but not fully integrated
 
 ## Desired End State
 
@@ -35,6 +42,7 @@ A fully functional documentation automation system with:
 - **Dynamic TGDP template integration** with project-specific customization support
 - **Comprehensive validation** ensuring content consistency and template compliance
 - **Seamless MkDocs integration** with existing development workflows
+- **Kit MCP integration** for efficient codebase analysis
 
 ### Verification Criteria:
 - Complete five-stage workflow produces high-quality documentation
@@ -42,10 +50,11 @@ A fully functional documentation automation system with:
 - Cross-references are semantically accurate and contextually relevant
 - Content extraction captures relevant information from all supported sources
 - Template integration works for all TGDP documentation types
+- Kit MCP agents efficiently analyze codebases with symbol extraction caching
 
 ## What We're NOT Doing
 
-- Creating new specialized agents (leveraging existing six agents)
+- Creating new specialized agents beyond essential content extraction agents
 - Multi-repository documentation management (single project scope)
 - Real-time collaborative editing features (static workflow focus)
 - Automated quality scoring or AI content generation (human oversight maintained)
@@ -59,13 +68,13 @@ Transform existing commands through incremental enhancement, starting with agent
 ## Phase 1: Agent Integration & Command Enhancement
 
 ### Overview
-Transform all five documentation commands to use the established three-phase agent orchestration pattern, replacing manual instructions with intelligent agent coordination.
+Transform all five documentation commands to use the established three-phase agent orchestration pattern with Kit MCP integration, replacing manual instructions with intelligent agent coordination.
 
 ### Changes Required:
 
 #### 1. doc-research Command Enhancement
-**File**: `lib/opencode-docs/template/.opencode/command/doc-research.md`
-**Changes**: Replace manual research with three-phase agent orchestration
+**File**: `template/.opencode/command/doc-research.md`
+**Changes**: Replace manual research with three-phase agent orchestration using Kit MCP
 
 ```markdown
 ### Step 2: Multi-Source Research (Three-Phase Agent Orchestration)
@@ -76,8 +85,9 @@ Transform all five documentation commands to use the established three-phase age
   - Existing documentation files and patterns
   - Configuration files and API endpoints
   - Test files related to the feature/component
+  - **Kit MCP workflow**: Each agent uses open_repository → get_file_tree → extract_symbols → search_code
 - Spawn **thoughts-locator** agents to discover:
-  - Related tickets and research documents
+  - Related tickets and research documents in thoughts/ directory
   - Architectural decisions and design rationale
   - Implementation history and lessons learned
 - **WAIT** for all locator agents to complete
@@ -88,6 +98,7 @@ Transform all five documentation commands to use the established three-phase age
   - Locate usage examples and integration patterns
   - Identify testing patterns and examples
   - Discover configuration and setup patterns
+  - **Kit MCP workflow**: Leverage cached symbol extraction for faster pattern finding
 - **WAIT** for all pattern-finder agents to complete
 
 **Phase 3 - Analyze (Deep Investigation):**
@@ -95,21 +106,22 @@ Transform all five documentation commands to use the established three-phase age
   - Component architecture and integration analysis
   - API structure and parameter documentation
   - Error handling and edge case analysis
+  - **Kit MCP workflow**: Use extract_symbols and find_symbol_usages for deep analysis
 - Spawn **thoughts-analyzer** agents for:
-  - Extract key insights from historical decisions
+  - Extract key insights from historical decisions in thoughts/
   - Identify lessons learned and best practices
   - Understand context and constraints
 - **WAIT** for all analyzer agents to complete
 
-**Phase 4 - TGDP Template Analysis:**
-- Load specific TGDP template from `/lib/tgdp-templates/[template-type]/`
-- Review template guide for structure requirements
-- Check template resources for best practices
-- Identify template-specific content needs
+**Phase 4 - External Library Research (if needed):**
+- Use **codebase-analyzer** with deep_research_package for:
+  - Research external library documentation and patterns
+  - Understand third-party framework integration approaches
+  - Identify best practices from external library ecosystems
 ```
 
 #### 2. doc-plan Command Enhancement  
-**File**: `lib/opencode-docs/template/.opencode/command/doc-plan.md`
+**File**: `template/.opencode/command/doc-plan.md`
 **Changes**: Add semantic relationship detection and template intelligence
 
 ```markdown
@@ -117,15 +129,15 @@ Transform all five documentation commands to use the established three-phase age
 
 **Cross-Reference Detection:**
 - Analyze research findings to identify relationships with existing documentation
-- Use **codebase-locator** to find related documentation in `docs/` directory
-- Use **thoughts-locator** to find related concept, tutorial, and reference docs
+- Use **codebase-locator** with Kit MCP to find related documentation in docs/ directory
+- Use **thoughts-locator** to find related concept, tutorial, and reference docs in thoughts/
 - Identify linking opportunities between documentation types
 
 **TGDP Template Intelligence:**
-- Select appropriate TGDP template based on documentation type
-- Review template structure requirements from `lib/tgdp-templates/[type]/guide_[type].md`
-- Plan content sections according to template specifications
+- Select appropriate TGDP template based on documentation type (concept, tutorial, how-to, reference, troubleshooting)
+- Plan content sections according to TGDP template specifications
 - Identify customization points for project-specific needs
+- Note: TGDP templates will be embedded in template or obtained via external means
 
 **Relationship Mapping:**
 Based on TGDP patterns:
@@ -136,23 +148,24 @@ Based on TGDP patterns:
 ```
 
 #### 3. doc-write Command Enhancement
-**File**: `lib/opencode-docs/template/.opencode/command/doc-write.md`
+**File**: `template/.opencode/command/doc-write.md`
 **Changes**: Add content extraction and intelligent link generation
 
 ```markdown
 ### Step 2: Content Extraction and Analysis
 
 **Multi-Source Content Gathering:**
-- **Test Code Analysis**: Use **codebase-pattern-finder** to locate relevant test files
+- **Test Code Analysis**: Use **codebase-pattern-finder** with Kit MCP to locate relevant test files
   - Extract how-to patterns from integration tests
   - Identify example usage from unit tests
   - Document configuration examples from test setup
-- **Code Comment Mining**: Use **codebase-analyzer** to extract:
-  - Inline documentation and docstrings
+  - Kit MCP workflow: extract_symbols from test files for comprehensive analysis
+- **Code Comment Mining**: Use **codebase-analyzer** with Kit MCP to extract:
+  - Inline documentation and docstrings via extract_symbols
   - Configuration comments and examples
   - TODO items and implementation notes
-- **Existing Documentation**: Use **codebase-locator** to find:
-  - Related documentation files in `docs/`
+- **Existing Documentation**: Use **codebase-locator** with Kit MCP to find:
+  - Related documentation files in docs/
   - README files and inline documentation
   - Configuration documentation
 
@@ -163,13 +176,13 @@ Based on TGDP patterns:
 - Identify cross-reference opportunities based on:
   - Shared keywords and concepts
   - TGDP template relationship patterns
-  - Code component relationships
+  - Code component relationships discovered via Kit MCP
 - Generate contextual links using format: `[link text](../path/to/doc.md)`
 - Validate link targets exist and are accessible
 ```
 
 #### 4. doc-review Command Enhancement
-**File**: `lib/opencode-docs/template/.opencode/command/doc-review.md`
+**File**: `template/.opencode/command/doc-review.md`
 **Changes**: Add automated validation and consistency checking
 
 ```markdown
@@ -178,7 +191,7 @@ Based on TGDP patterns:
 **Cross-Reference Validation:**
 - Verify all internal links are valid and accessible
 - Check cross-references are semantically appropriate
-- Validate TGDP template compliance using template guide
+- Validate TGDP template compliance (if templates embedded)
 - Ensure content consistency across related documents
 
 **Template Compliance Check:**
@@ -188,8 +201,8 @@ Based on TGDP patterns:
 - Validate metadata and frontmatter completeness
 
 **Integration Validation:**
-- Use **docs-style-checker** agent for style consistency
-- Use **docs-template-analyzer** agent for template compliance
+- Use **docs-style-checker** agent for style consistency (if available)
+- Use **docs-template-analyzer** agent for template compliance (if available)
 - Verify examples and code snippets are accurate
 - Check documentation integrates properly with MkDocs structure
 ```
@@ -200,11 +213,13 @@ Based on TGDP patterns:
 - [ ] All doc commands execute without errors: `/doc-ticket`, `/doc-research`, `/doc-plan`, `/doc-write`, `/doc-review`
 - [ ] Commands successfully spawn and coordinate multiple agents
 - [ ] Agent orchestration follows three-phase pattern consistently
+- [ ] Kit MCP agents use mandatory workflow (open_repository → get_file_tree → extract_symbols)
 - [ ] Generated research documents include agent findings with file:line references
 
 #### Manual Verification:
 - [ ] Agent coordination reduces manual research time significantly
 - [ ] Research quality improves with comprehensive agent analysis
+- [ ] Kit MCP symbol extraction provides comprehensive codebase understanding
 - [ ] Planning includes semantic relationship detection
 - [ ] Content extraction identifies relevant examples from code and tests
 - [ ] Review process catches template compliance issues
@@ -219,7 +234,7 @@ Implement comprehensive content extraction capabilities for Jupyter/Marimo noteb
 ### Changes Required:
 
 #### 1. Notebook Analysis Agent
-**File**: `lib/opencode-docs/template/.opencode/agent/notebook-analyzer.md`
+**File**: `template/.opencode/agent/notebook-analyzer.md`
 **Changes**: Create specialized agent for notebook content extraction
 
 ```markdown
@@ -300,7 +315,7 @@ Generate structured findings:
 ```
 
 #### 2. Test Code Analysis Enhancement
-**File**: `lib/opencode-docs/template/.opencode/agent/test-analyzer.md`
+**File**: `template/.opencode/agent/test-analyzer.md`
 **Changes**: Create agent for extracting how-to guides from test code
 
 ```markdown
@@ -332,11 +347,9 @@ You analyze test files to extract how-to guide patterns and usage examples.
 ## Analysis Process
 
 ### Step 1: Test File Discovery
-```bash
-# Find test files with relevant patterns
-find . -name "*test*.py" -o -name "*_test.py" -o -name "test_*.py"
-find . -name "*spec*.js" -o -name "*.test.js" -o -name "*.spec.ts"
-```
+Use standard OpenCode tools to find test files:
+- Use glob to find patterns like "*test*.py", "*_test.py", "test_*.py"
+- Use glob for JavaScript/TypeScript: "*.test.js", "*.spec.ts"
 
 ### Step 2: Content Analysis
 For each test file:
@@ -379,7 +392,7 @@ Generate structured findings:
 ```
 
 #### 3. Content Extraction Integration
-**File**: `lib/opencode-docs/template/.opencode/command/doc-research.md`
+**File**: `template/.opencode/command/doc-research.md`
 **Changes**: Add content extraction phase to research workflow
 
 ```markdown
@@ -400,8 +413,8 @@ Generate structured findings:
   - Error handling patterns from failure tests
 
 **Code Comment Mining:**
-- Use **codebase-analyzer** with specific focus on:
-  - Docstring extraction and analysis
+- Use **codebase-analyzer** with Kit MCP focus on:
+  - Docstring extraction via extract_symbols
   - Inline comment analysis for implementation notes
   - TODO and FIXME items for future documentation needs
   - Configuration comments and examples
@@ -425,7 +438,7 @@ Combine extracted content with research findings:
 #### Manual Verification:
 - [ ] Notebook content extraction captures relevant tutorial and concept material
 - [ ] Test code analysis produces usable how-to guide patterns
-- [ ] Code comment mining identifies valuable documentation content
+- [ ] Code comment mining identifies valuable documentation content via Kit MCP
 - [ ] Content categorization aligns with TGDP documentation types
 - [ ] Extracted examples are practical and reusable
 
@@ -439,7 +452,7 @@ Implement automated cross-reference detection in existing documentation, semanti
 ### Changes Required:
 
 #### 1. Cross-Reference Detection Agent
-**File**: `lib/opencode-docs/template/.opencode/agent/cross-reference-analyzer.md`
+**File**: `template/.opencode/agent/cross-reference-analyzer.md`
 **Changes**: Create agent for intelligent cross-reference detection
 
 ```markdown
@@ -456,7 +469,7 @@ You analyze existing documentation to identify cross-reference opportunities and
 
 ## Analysis Responsibilities
 
-1. **Existing Documentation Scan**: Find all documentation in `docs/` directory
+1. **Existing Documentation Scan**: Find all documentation in docs/ directory
 2. **Relationship Detection**: Identify semantic connections between documents
 3. **Cross-Reference Opportunities**: Suggest linking opportunities
 4. **TGDP Pattern Matching**: Apply TGDP relationship patterns for suggestions
@@ -464,12 +477,9 @@ You analyze existing documentation to identify cross-reference opportunities and
 ## Analysis Process
 
 ### Step 1: Documentation Discovery
-```bash
-# Find all documentation files
-find docs/ -name "*.md" -type f
-find docs/ -name "*.rst" -type f  
-find . -name "README*" -type f
-```
+Use standard OpenCode tools to find documentation:
+- Use glob to find "docs/**/*.md" and "docs/**/*.rst"
+- Use glob to find README files throughout project
 
 ### Step 2: Content Analysis and Categorization
 For each document:
@@ -527,7 +537,7 @@ This concept is demonstrated in [link text](../path/to/source.md).
 ```
 
 #### 2. Intelligent Link Generation
-**File**: `lib/opencode-docs/template/.opencode/command/doc-write.md`
+**File**: `template/.opencode/command/doc-write.md`
 **Changes**: Add intelligent cross-reference generation to write workflow
 
 ```markdown
@@ -535,7 +545,7 @@ This concept is demonstrated in [link text](../path/to/source.md).
 
 **Relationship Analysis:**
 - Use **cross-reference-analyzer** agent to:
-  - Scan existing documentation in `docs/` directory
+  - Scan existing documentation in docs/ directory
   - Identify relationship opportunities with current document
   - Find semantic connections based on content and TGDP patterns
   - Suggest bidirectional linking opportunities
@@ -570,7 +580,7 @@ This procedure is demonstrated in [Tutorial: Getting Started](../tutorials/getti
 ```
 
 #### 3. Semantic Relationship Validation
-**File**: `lib/opencode-docs/template/.opencode/command/doc-review.md`
+**File**: `template/.opencode/command/doc-review.md`
 **Changes**: Add semantic relationship validation to review process
 
 ```markdown
@@ -618,7 +628,7 @@ Based on analysis, suggest additional cross-references:
 ### Success Criteria:
 
 #### Automated Verification:
-- [ ] Cross-reference analyzer successfully scans all documentation in `docs/`
+- [ ] Cross-reference analyzer successfully scans all documentation in docs/
 - [ ] Relationship detection identifies semantically appropriate connections
 - [ ] Link generation produces valid markdown links with correct relative paths
 - [ ] Validation catches broken links and inappropriate relationships
@@ -635,45 +645,40 @@ Based on analysis, suggest additional cross-references:
 ## Phase 4: TGDP Template Integration
 
 ### Overview
-Copy TGDP templates to project template system, create template selection and customization logic, integrate template-driven content generation, and add template compliance validation.
+Integrate TGDP templates into the template system, create template selection and customization logic, integrate template-driven content generation, and add template compliance validation.
 
 ### Changes Required:
 
-#### 1. TGDP Template Copy Integration
-**File**: `lib/opencode-docs/template/.opencode/command/doc-ticket.md`
-**Changes**: Add template copying during documentation project initialization
+#### 1. TGDP Template Integration Strategy
+**File**: `template/.opencode/command/doc-ticket.md`
+**Changes**: Add template selection during documentation ticket creation
 
 ```markdown
-### Step 2: TGDP Template Setup (First Run Only)
+### Step 2: TGDP Template Selection
 
-**Template Copy Process:**
-If `templates/` directory doesn't exist:
-```bash
-# Copy TGDP templates to project
-mkdir -p templates/tgdp/
-cp -r lib/tgdp-templates/* templates/tgdp/
+**Template Type Selection:**
+Prompt user to select documentation type:
+- **Concept**: Explanatory documentation about understanding
+- **Tutorial**: Learning-oriented hands-on guides
+- **How-to**: Task-oriented procedural guides
+- **Reference**: Technical specifications and API documentation
+- **Troubleshooting**: Problem-solving and debugging guides
 
-# Create template customization directory
-mkdir -p templates/custom/
+**Template Structure Setup:**
+Based on selected type, create ticket with:
+1. **Frontmatter**: Document type, audience, priority
+2. **Template Guidelines**: Reference to TGDP best practices for this type
+3. **Required Sections**: List of mandatory sections per template type
+4. **Optional Sections**: Suggested additional sections
 
-# Copy index for programmatic access
-cp lib/tgdp-templates/index.json templates/tgdp/
-```
-
-**Template Customization Setup:**
-- Create `templates/custom/` directory for project-specific template modifications
-- Copy frequently used templates to custom directory for modification
-- Maintain reference to original TGDP templates for comparison
-
-**Template Selection Process:**
-1. **Primary Templates**: Use original TGDP templates from `templates/tgdp/[type]/`
-2. **Customizations**: Check for customized version in `templates/custom/[type]/`
-3. **Fallback**: Default to TGDP template if no customization exists
-4. **Documentation**: Record template choices in ticket frontmatter
+**Template Location Strategy:**
+- TGDP templates can be embedded in template during copier instantiation
+- Alternatively, reference external TGDP repository for template structures
+- Store template metadata in ticket frontmatter for later reference
 ```
 
 #### 2. Template Intelligence Agent
-**File**: `lib/opencode-docs/template/.opencode/agent/template-selector.md`
+**File**: `template/.opencode/agent/template-selector.md`
 **Changes**: Create agent for intelligent template selection and customization
 
 ```markdown
@@ -690,171 +695,159 @@ You help select appropriate TGDP templates and identify customization opportunit
 
 ## Template Analysis Process
 
-### Step 1: Template Catalog Analysis
-```bash
-# Load template metadata
-cat templates/tgdp/index.json
-```
-
-### Step 2: Requirement Matching
+### Step 1: Requirement Analysis
 Based on documentation ticket:
 - **Documentation Type**: Match primary type (concept, tutorial, how-to, reference, troubleshooting)
 - **Audience**: Consider target audience complexity and background
 - **Content Scope**: Evaluate content depth and technical level
 - **Integration Needs**: Assess how document fits into existing documentation
 
-### Step 3: Template Selection
+### Step 2: Template Selection
 ```markdown
 ## Template Selection Analysis
 
 ### Recommended Template: [template-name]
-**Template Location**: `templates/tgdp/[template-type]/`
+**Template Type**: [concept|tutorial|how-to|reference|troubleshooting]
 **Selection Rationale**: [why this template fits the requirements]
 
-### Template Structure:
-- **Template File**: `template_[type].md` - Base content structure
-- **Guide File**: `guide_[type].md` - Writing guidelines and best practices  
-- **Process File**: `process_[type].md` - Creation and maintenance process
-- **Resources File**: `resources_[type].md` - Additional resources and examples
-- **Example File**: `example_[type].md` - Completed example (if available)
+### Template Structure Guidelines:
+Based on TGDP best practices for [type]:
+
+**Mandatory Sections**:
+1. [Section name] - [Purpose]
+2. [Section name] - [Purpose]
+
+**Optional Sections**:
+1. [Section name] - [When to include]
+2. [Section name] - [When to include]
+
+**Writing Guidelines**:
+- [Guideline 1]
+- [Guideline 2]
+- [Guideline 3]
 
 ### Customization Opportunities:
 1. **Section Modifications**: [specific sections that could be adapted]
 2. **Project-Specific Additions**: [content areas that need project context]
 3. **Style Adaptations**: [voice, tone, or format adjustments needed]
 4. **Integration Customizations**: [how to better integrate with existing docs]
-
-### Template Compliance Requirements:
-- **Mandatory Sections**: [sections that must be included per TGDP guidelines]
-- **Optional Sections**: [sections that can be omitted or modified]
-- **Content Guidelines**: [specific content requirements from guide file]
-- **Style Requirements**: [formatting and style guidelines to follow]
 ```
 
-### Step 4: Customization Planning
-If customization needed:
+### Step 3: Template Compliance Planning
 ```markdown
-## Customization Plan
+## Template Compliance Requirements
 
-### Custom Template Creation:
-1. Copy base template: `cp templates/tgdp/[type]/template_[type].md templates/custom/[type]/`
-2. Modify sections: [specific changes to make]
-3. Add project context: [project-specific additions]
-4. Maintain compliance: [ensure TGDP requirements still met]
+### Mandatory Elements:
+- [ ] [Element 1] - Required for TGDP compliance
+- [ ] [Element 2] - Required for TGDP compliance
 
-### Validation Checklist:
-- [ ] All mandatory TGDP sections preserved
-- [ ] Project-specific content adds value
-- [ ] Style remains consistent with project voice
-- [ ] Template integrates well with existing documentation
+### Optional Elements:
+- [ ] [Element 1] - Recommended for this context
+- [ ] [Element 2] - May be omitted if not relevant
+
+### Content Guidelines:
+- **Voice**: [Active/passive, formal/informal]
+- **Audience Level**: [Beginner/intermediate/advanced]
+- **Code Examples**: [Required/optional, format guidelines]
+- **Cross-References**: [Expected relationship patterns]
 ```
 ```
 
 #### 3. Template-Driven Content Generation
-**File**: `lib/opencode-docs/template/.opencode/command/doc-write.md`
+**File**: `template/.opencode/command/doc-write.md`
 **Changes**: Integrate template-driven content generation
 
 ```markdown
 ### Step 1: Template Loading and Analysis
 
 **Template Selection:**
-- Use **template-selector** agent to choose appropriate template
-- Load selected template from `templates/tgdp/[type]/` or `templates/custom/[type]/`
-- Review template guide for content requirements and best practices
-- Analyze template structure for required and optional sections
+- Use **template-selector** agent to choose appropriate template structure
+- Load TGDP template guidelines for selected type
+- Review template requirements for mandatory and optional sections
+- Analyze template structure for content organization
 
-**Template Structure Parsing:**
-```bash
-# Load template content
-cat templates/tgdp/[type]/template_[type].md
-
-# Load writing guidelines  
-cat templates/tgdp/[type]/guide_[type].md
-
-# Check for customized version
-if [ -f templates/custom/[type]/template_[type].md ]; then
-    cat templates/custom/[type]/template_[type].md
-fi
-```
+**Template Structure Understanding:**
+Review TGDP best practices for selected template type:
+- Required sections and their purpose
+- Optional sections and when to include them
+- Writing style guidelines (voice, tone, audience)
+- Cross-reference patterns for this template type
 
 ### Step 2: Template-Driven Content Structure
 
 **Section Generation:**
-Follow template structure exactly:
-1. **Required Sections**: Generate all mandatory sections per template
-2. **Content Placeholders**: Fill template placeholders with research findings
-3. **Project Context**: Add project-specific content where indicated
+Follow TGDP template structure:
+1. **Required Sections**: Generate all mandatory sections per template type
+2. **Content Organization**: Structure content according to TGDP guidelines
+3. **Project Context**: Add project-specific content where appropriate
 4. **Cross-References**: Insert intelligent cross-references based on template patterns
 
 **Content Assembly Process:**
 ```markdown
-# Template: [Selected Template Name]
-# Source: templates/[tgdp|custom]/[type]/template_[type].md
+# [Document Title]
+# Template Type: [concept|tutorial|how-to|reference|troubleshooting]
 
-[Follow exact template structure with research content filled in]
+[Follow TGDP structure with research content filled in]
 
-## Section 1: [From Template]
+## Section 1: [From TGDP Template]
 [Content based on research findings and template guidelines]
 
-## Section 2: [From Template]  
+## Section 2: [From TGDP Template]  
 [Content with project-specific context added]
 
-## Cross-References: [Generated based on template patterns]
-- [Link to prerequisite content as specified in template guide]
+## Cross-References: [Generated based on TGDP relationship patterns]
+- [Link to prerequisite content as specified in TGDP guidelines]
 - [Link to follow-up content following TGDP relationship patterns]
 ```
 
 ### Step 3: Template Compliance Verification
 
 **Structure Compliance:**
-- Verify all mandatory sections from template are present
+- Verify all mandatory sections from TGDP template are present
 - Check section ordering follows template guidelines
 - Validate content depth meets template requirements
 - Ensure style follows project voice while meeting TGDP standards
 
 **Content Quality Check:**
-- **Template Guide Compliance**: Content follows guidelines from `guide_[type].md`
-- **Example Alignment**: Content quality matches examples from `example_[type].md`
-- **Process Adherence**: Creation follows process from `process_[type].md`
-- **Resource Integration**: Leverages additional resources from `resources_[type].md`
+- **TGDP Guideline Compliance**: Content follows TGDP best practices
+- **Audience Appropriateness**: Content matches target audience level
+- **Example Quality**: Code examples follow TGDP standards
+- **Cross-Reference Patterns**: Links follow TGDP relationship guidelines
 ```
 
 #### 4. Template Compliance Validation
-**File**: `lib/opencode-docs/template/.opencode/command/doc-review.md`
+**File**: `template/.opencode/command/doc-review.md`
 **Changes**: Add comprehensive template compliance checking
 
 ```markdown
 ### Step 4: TGDP Template Compliance Validation
 
 **Template Verification:**
-- Use **docs-template-analyzer** agent to verify compliance
-- Compare document structure against selected template requirements
-- Check all mandatory sections from template guide are present
+- Use **docs-template-analyzer** agent (if available) to verify compliance
+- Compare document structure against TGDP template requirements
+- Check all mandatory sections are present
 - Validate content quality meets TGDP standards
 
 **Compliance Checklist Generation:**
 ```markdown
 ## Template Compliance Review: [Template Type]
 
-### Template Used: 
-**Primary**: templates/[tgdp|custom]/[type]/template_[type].md
-**Guide**: templates/tgdp/[type]/guide_[type].md
-**Custom Modifications**: [list any customizations applied]
+### Template Type Used: [concept|tutorial|how-to|reference|troubleshooting]
 
 ### Structure Compliance:
 - [ ] All mandatory sections present: [list sections]
-- [ ] Section ordering follows template: [verify order]
+- [ ] Section ordering follows TGDP guidelines: [verify order]
 - [ ] Optional sections appropriately included/excluded: [rationale]
 - [ ] Content depth appropriate for template type: [assessment]
 
 ### Content Quality:
-- [ ] Writing style follows template guidelines
+- [ ] Writing style follows TGDP guidelines
 - [ ] Technical accuracy appropriate for audience
-- [ ] Examples and code snippets follow template patterns
+- [ ] Examples and code snippets follow TGDP patterns
 - [ ] Cross-references follow TGDP relationship guidelines
 
-### Template-Specific Requirements:
-[Check requirements specific to this template type from guide file]
+### TGDP-Specific Requirements:
+[Check requirements specific to this template type]
 
 ### Issues Found:
 - ❌ [Issue description] - [Resolution needed]
@@ -864,20 +857,19 @@ Follow template structure exactly:
 ```
 
 **Customization Validation:**
-If custom template used:
-- Compare against original TGDP template to ensure core requirements maintained
+If project-specific customizations applied:
 - Verify customizations add project value without compromising TGDP principles
-- Check custom template still supports appropriate cross-referencing patterns
-- Validate custom additions integrate well with project documentation ecosystem
+- Check custom additions integrate well with project documentation ecosystem
+- Validate modified structure still supports appropriate cross-referencing patterns
 ```
 
 ### Success Criteria:
 
 #### Automated Verification:
-- [ ] TGDP templates successfully copied to project template directory
 - [ ] Template selector correctly identifies appropriate templates for different doc types
 - [ ] Template-driven content generation produces structurally compliant documents
 - [ ] Compliance validation accurately checks template adherence
+- [ ] TGDP template integration works for all documentation types
 
 #### Manual Verification:
 - [ ] Template selection recommendations are contextually appropriate
@@ -896,7 +888,7 @@ Implement comprehensive testing of the full workflow, validate integration with 
 ### Changes Required:
 
 #### 1. End-to-End Workflow Validation
-**File**: `lib/opencode-docs/template/.opencode/command/doc-validate.md`
+**File**: `template/.opencode/command/doc-validate.md`
 **Changes**: Create comprehensive validation command
 
 ```markdown
@@ -913,38 +905,36 @@ You validate the complete documentation automation system to ensure all componen
 ### Step 1: System Component Check
 
 **Agent Availability:**
-```bash
-# Verify all required agents are present and properly configured
-ls .opencode/agent/
-- codebase-analyzer.md ✓
-- codebase-locator.md ✓  
-- codebase-pattern-finder.md ✓
-- thoughts-analyzer.md ✓
-- thoughts-locator.md ✓
-- notebook-analyzer.md ✓
-- test-analyzer.md ✓
-- cross-reference-analyzer.md ✓
-- template-selector.md ✓
-```
+Check that all required agents are present and properly configured:
+- template/.opencode/agent/codebase-analyzer.md ✓
+- template/.opencode/agent/codebase-locator.md ✓  
+- template/.opencode/agent/codebase-pattern-finder.md ✓
+- template/.opencode/agent/thoughts-analyzer.md ✓
+- template/.opencode/agent/thoughts-locator.md ✓
+- template/.opencode/agent/notebook-analyzer.md ✓ (if implemented)
+- template/.opencode/agent/test-analyzer.md ✓ (if implemented)
+- template/.opencode/agent/cross-reference-analyzer.md ✓ (if implemented)
+- template/.opencode/agent/template-selector.md ✓ (if implemented)
+
+**Kit MCP Integration:**
+Verify codebase agents use Kit MCP properly:
+- [ ] Agents have Kit MCP server configured
+- [ ] Mandatory workflow (open_repository → get_file_tree → extract_symbols) is documented
+- [ ] Agents use appropriate Kit MCP tools (search_code, grep_code, etc.)
 
 **Command Availability:**
-```bash
-# Verify all documentation commands are functional
-ls .opencode/command/
-- doc-ticket.md ✓
-- doc-research.md ✓
-- doc-plan.md ✓
-- doc-write.md ✓
-- doc-review.md ✓
-```
+Verify all documentation commands are functional:
+- template/.opencode/command/doc-ticket.md ✓
+- template/.opencode/command/doc-research.md ✓
+- template/.opencode/command/doc-plan.md ✓
+- template/.opencode/command/doc-write.md ✓
+- template/.opencode/command/doc-review.md ✓
 
 **Template System:**
-```bash
-# Verify TGDP templates are properly installed
-ls templates/tgdp/
-# Check index.json is present and valid
-cat templates/tgdp/index.json | jq '.[0]'
-```
+Verify TGDP template integration strategy:
+- [ ] Template selection logic implemented in doc-ticket
+- [ ] TGDP guidelines accessible (embedded or external)
+- [ ] Template metadata tracked in ticket frontmatter
 
 ### Step 2: Workflow Integration Test
 
@@ -963,18 +953,19 @@ cat templates/tgdp/index.json | jq '.[0]'
 - [ ] Command executes without errors
 - [ ] Ticket created with proper frontmatter
 - [ ] Template selection prompts function correctly
-- [ ] TGDP template integration works
+- [ ] TGDP template type properly recorded
 
 ### Research Phase (doc-research):
 - [ ] Three-phase agent orchestration executes properly
-- [ ] Codebase agents find relevant information
-- [ ] Thoughts agents extract historical context
-- [ ] Content extraction agents process notebooks/tests
+- [ ] Kit MCP codebase agents find relevant information
+- [ ] Codebase agents use mandatory workflow (open_repository → extract_symbols)
+- [ ] Thoughts agents extract historical context from thoughts/
+- [ ] Content extraction agents process notebooks/tests (if present)
 - [ ] Research document generated with comprehensive findings
 
 ### Planning Phase (doc-plan):  
 - [ ] Semantic relationship analysis identifies cross-references
-- [ ] TGDP template intelligence selects appropriate template
+- [ ] Template intelligence selects appropriate TGDP template
 - [ ] Plan includes content structure based on template
 - [ ] Cross-reference opportunities identified and planned
 
@@ -995,6 +986,7 @@ cat templates/tgdp/index.json | jq '.[0]'
 
 **Performance Benchmarks:**
 - Agent orchestration completes within acceptable timeframes
+- Kit MCP symbol extraction caching improves performance
 - Content extraction processes files without memory issues
 - Cross-reference analysis scales with documentation size
 - Template processing handles all TGDP template types
@@ -1004,8 +996,8 @@ cat templates/tgdp/index.json | jq '.[0]'
 ## Error Handling Test Results
 
 ### Missing Dependencies:
-- [ ] Graceful handling when templates/ directory missing
-- [ ] Clear error messages for missing TGDP templates
+- [ ] Graceful handling when TGDP templates unavailable
+- [ ] Clear error messages for missing template information
 - [ ] Fallback behavior when agents unavailable
 
 ### Invalid Input Handling:
@@ -1017,11 +1009,12 @@ cat templates/tgdp/index.json | jq '.[0]'
 - [ ] Timeout handling for slow agent responses
 - [ ] Error aggregation when multiple agents fail
 - [ ] Recovery strategies for partial agent failures
+- [ ] Kit MCP connection error handling
 ```
 ```
 
 #### 2. MkDocs Integration Validation
-**File**: `lib/opencode-docs/template/.opencode/command/doc-mkdocs-test.md`
+**File**: `template/.opencode/command/doc-mkdocs-test.md`
 **Changes**: Create MkDocs integration testing command
 
 ```markdown
@@ -1038,13 +1031,11 @@ You validate that documentation generated by the automation system integrates se
 ### Step 1: Documentation Generation Test
 
 **Generate Sample Documentation:**
-```bash
-# Create test documentation using full workflow
-/doc-ticket "Test MkDocs Integration"
-/doc-research thoughts/docs-tickets/test_mkdocs_integration.md
-/doc-plan thoughts/docs-research/[research_file].md
-/doc-write thoughts/docs-plans/[plan_file].md
-```
+Use the full workflow to create test documentation:
+1. Create ticket: `/doc-ticket "Test MkDocs Integration"`
+2. Run research: `/doc-research thoughts/docs-tickets/test_mkdocs_integration.md`
+3. Generate plan: `/doc-plan thoughts/docs-research/[research_file].md`
+4. Write content: `/doc-write thoughts/docs-plans/[plan_file].md`
 
 ### Step 2: MkDocs Build Validation
 
@@ -1075,13 +1066,10 @@ curl -s http://127.0.0.1:8001/ | grep "navigation"
 ### Step 3: Cross-Reference Validation in MkDocs
 
 **Link Resolution Testing:**
-```bash
-# Check internal links resolve correctly in built site
-find site/ -name "*.html" -exec grep -l "href.*\.md" {} \;
-
-# Validate cross-references work in served site
-# Manual testing required for browser-based validation
-```
+Verify internal links resolve correctly in built site:
+- Check markdown links convert to HTML properly
+- Validate cross-references work in served site
+- Test navigation between related documents
 
 **Integration Quality Check:**
 ```markdown
@@ -1108,7 +1096,7 @@ find site/ -name "*.html" -exec grep -l "href.*\.md" {} \;
 ```
 
 #### 3. Performance Optimization
-**File**: `lib/opencode-docs/template/.opencode/agent/performance-optimizer.md`
+**File**: `template/.opencode/agent/performance-optimizer.md`
 **Changes**: Create agent for system performance optimization
 
 ```markdown
@@ -1130,6 +1118,7 @@ You analyze and optimize the performance of the documentation automation system.
 - **Phase Transition**: Minimize delay between orchestration phases
 - **Resource Usage**: Monitor memory and CPU usage during agent execution
 - **Timeout Management**: Ensure appropriate timeouts for different agent types
+- **Kit MCP Caching**: Verify symbol extraction caching improves performance
 
 ### Content Extraction Performance:
 - **Notebook Processing**: Optimize conversion and analysis of large notebooks
@@ -1165,6 +1154,7 @@ time [cross_reference_command]
 - Phase 1 (Locate): [X] seconds - [assessment]
 - Phase 2 (Find Patterns): [X] seconds - [assessment]  
 - Phase 3 (Analyze): [X] seconds - [assessment]
+- Kit MCP overhead: [X] seconds - [caching effectiveness]
 - Total orchestration: [X] seconds
 
 ### Content Processing Timing:
@@ -1184,7 +1174,7 @@ time [cross_reference_command]
 
 ### Immediate Improvements:
 1. **Parallel Processing**: [specific parallelization opportunities]
-2. **Caching Strategy**: [content that should be cached]
+2. **Caching Strategy**: [content that should be cached, Kit MCP symbol caching]
 3. **Resource Management**: [memory/CPU optimization approaches]
 
 ### Medium-term Optimizations:
@@ -1195,13 +1185,13 @@ time [cross_reference_command]
 ### Long-term Considerations:
 1. **Scalability Planning**: [approaches for handling larger documentation sets]
 2. **Resource Scaling**: [strategies for higher-resource environments]
-3. **Distributed Processing**: [future distributed execution possibilities]
+3. **Kit MCP Optimization**: [maximizing benefit from symbol extraction caching]
 ```
 ```
 
 #### 4. Comprehensive Documentation
-**File**: `lib/opencode-docs/docs/DOC-ARCH.md`
-**Changes**: Update architecture documentation with new system capabilities
+**File**: `template/docs/DOC-ARCH.md`
+**Changes**: Create architecture documentation for the template's documentation system
 
 ```markdown
 # Documentation Automation System Architecture
@@ -1213,6 +1203,7 @@ The documentation automation system provides a five-stage workflow (ticket → r
 ## Architecture Components
 
 ### Command Layer
+Located in `template/.opencode/command/`:
 - **doc-ticket**: Creates structured documentation tickets with TGDP template selection
 - **doc-research**: Orchestrates three-phase agent research with content extraction
 - **doc-plan**: Generates plans with semantic relationship analysis and template intelligence
@@ -1220,36 +1211,75 @@ The documentation automation system provides a five-stage workflow (ticket → r
 - **doc-review**: Validates template compliance, cross-references, and content quality
 
 ### Agent Layer
-- **Core Agents**: codebase-analyzer, codebase-locator, codebase-pattern-finder, thoughts-analyzer, thoughts-locator, web-search-researcher
-- **Content Extraction**: notebook-analyzer, test-analyzer
-- **Intelligence Agents**: cross-reference-analyzer, template-selector
-- **Validation Agents**: docs-style-checker, docs-template-analyzer
+Located in `template/.opencode/agent/`:
+
+**Codebase Agents (Kit MCP Integration):**
+- **codebase-analyzer**: Deep code analysis using Kit MCP tools
+- **codebase-locator**: Find relevant code components via Kit MCP search
+- **codebase-pattern-finder**: Identify patterns using Kit MCP symbol extraction
+- **Mandatory workflow**: open_repository → get_file_tree → extract_symbols (cached!) → analyze
+- **Kit MCP tools**: search_code, grep_code, extract_symbols, find_symbol_usages, get_file_content, deep_research_package
+
+**Thoughts Agents (Standard Tools):**
+- **thoughts-analyzer**: Analyze historical decisions and research in thoughts/
+- **thoughts-locator**: Find relevant tickets and plans in thoughts/
+- **Standard tools**: read, grep, glob, list
+
+**Content Extraction (Optional):**
+- **notebook-analyzer**: Extract content from Jupyter/Marimo notebooks
+- **test-analyzer**: Extract how-to patterns from test code
+
+**Intelligence Agents (Optional):**
+- **cross-reference-analyzer**: Detect cross-reference opportunities
+- **template-selector**: Intelligent TGDP template selection
 
 ### Template System
-- **TGDP Integration**: Full template catalog with metadata-driven selection
-- **Customization Support**: Project-specific template modifications in templates/custom/
+- **TGDP Integration**: Template guidelines embedded or externally referenced
+- **Template Types**: Concept, tutorial, how-to, reference, troubleshooting
+- **Customization Support**: Project-specific adaptations of TGDP templates
 - **Compliance Validation**: Automated checking against template requirements
-- **Intelligent Selection**: Context-aware template recommendation
 
-### Content Extraction System
-- **Notebook Processing**: Jupyter (.ipynb) and Marimo (.py) analysis with content categorization
-- **Test Code Mining**: How-to pattern extraction from all test file types
-- **Code Comment Extraction**: Docstring and inline comment analysis
+### Content Extraction System (Optional)
+- **Notebook Processing**: Jupyter (.ipynb) and Marimo (.py) analysis
+- **Test Code Mining**: How-to pattern extraction from test files
+- **Code Comment Extraction**: Docstring and inline comment analysis via Kit MCP
 - **Cross-Source Integration**: Unified content inventory from multiple sources
 
-### Cross-Referencing Intelligence
+### Cross-Referencing Intelligence (Optional)
 - **Semantic Analysis**: TGDP pattern-based relationship detection
-- **Link Generation**: Contextual cross-reference creation with intelligent placement
-- **Validation**: Automated link checking and semantic appropriateness verification
+- **Link Generation**: Contextual cross-reference creation
+- **Validation**: Automated link checking and appropriateness verification
 - **Ecosystem Integration**: Bidirectional linking for documentation coherence
 
 ## Data Flow
 
-1. **Ticket Creation** → Template selection and requirement specification
-2. **Research Phase** → Three-phase agent orchestration with content extraction
+1. **Ticket Creation** → TGDP template type selection and requirement specification
+2. **Research Phase** → Three-phase agent orchestration with Kit MCP integration
 3. **Planning Phase** → Semantic analysis and template-driven structure planning
-4. **Writing Phase** → Template-compliant content generation with intelligent cross-referencing
-5. **Review Phase** → Multi-layer validation including template compliance and link verification
+4. **Writing Phase** → Template-compliant content generation with cross-referencing
+5. **Review Phase** → Multi-layer validation including template compliance
+
+## Kit MCP Integration
+
+### Workflow Pattern
+All codebase agents must follow this pattern:
+1. **open_repository**: Initialize repository access
+2. **get_file_tree**: Understand project structure
+3. **extract_symbols**: Extract and cache all code symbols
+4. **search/analyze**: Perform searches and analysis using cached symbols
+
+### Performance Benefits
+- **Symbol Caching**: extract_symbols results are cached for fast subsequent queries
+- **Parallel Search**: Multiple Kit MCP agents can search efficiently in parallel
+- **Deep Research**: deep_research_package enables research of external libraries
+
+### Tools Available
+- **search_code**: Semantic code search using cached symbols
+- **grep_code**: Pattern-based code search
+- **extract_symbols**: Extract all symbols from codebase (cached)
+- **find_symbol_usages**: Find where symbols are used
+- **get_file_content**: Retrieve file contents
+- **deep_research_package**: Research external library documentation
 
 ## Integration Points
 
@@ -1260,10 +1290,10 @@ The documentation automation system provides a five-stage workflow (ticket → r
 - Search integration includes all generated content
 
 ### External Dependencies
-- **TGDP Templates**: Copied to templates/tgdp/ with customization support
-- **Agent Coordination**: Leverages existing agentic infrastructure
+- **TGDP Templates**: Guidelines embedded in template or referenced externally
+- **Kit MCP Server**: Required for codebase agent functionality
+- **Agent Coordination**: Leverages OpenCode's agent orchestration infrastructure
 - **Content Sources**: Processes notebooks, tests, code, and existing documentation
-- **Validation Tools**: Integrates with MkDocs build pipeline for quality assurance
 
 ## Configuration
 
@@ -1272,26 +1302,21 @@ The documentation automation system provides a five-stage workflow (ticket → r
 # Example frontmatter for documentation tickets
 ---
 type: [concept|tutorial|how-to|reference|troubleshooting]
-template_pack: core
 template_type: concept
 audience: [developer|end-user|administrator]
 priority: [high|medium|low]
 ---
 ```
 
-### Agent Configuration
+### Kit MCP Configuration
+Kit MCP server must be configured for codebase agents:
 ```json
 {
-  "doc_research": {
-    "enable_content_extraction": true,
-    "notebook_analysis": true,
-    "test_analysis": true,
-    "cross_reference_analysis": true
-  },
-  "template_system": {
-    "tgdp_templates_path": "templates/tgdp/",
-    "custom_templates_path": "templates/custom/",
-    "compliance_checking": true
+  "mcpServers": {
+    "kit": {
+      "command": "npx",
+      "args": ["-y", "@kitxai/mcp"]
+    }
   }
 }
 ```
@@ -1300,22 +1325,23 @@ priority: [high|medium|low]
 
 ### Scalability
 - **Agent Orchestration**: Parallel execution within phases supports large codebases
+- **Kit MCP Caching**: Symbol extraction caching dramatically improves performance
 - **Content Extraction**: Incremental processing for changed files only
 - **Cross-Reference Analysis**: Efficient algorithms scale with documentation volume
-- **Template Processing**: Fast template selection and compliance checking
 
 ### Resource Requirements
-- **Memory**: Moderate requirements for content extraction and analysis
+- **Memory**: Moderate requirements for content extraction and Kit MCP caching
 - **CPU**: Parallel agent execution benefits from multi-core systems
-- **Storage**: Template copying and content caching require additional disk space
-- **Network**: Minimal requirements for local documentation generation
+- **Storage**: Template resources and symbol caching require disk space
+- **Network**: Kit MCP may require network access for deep_research_package
 
 ## Error Handling and Recovery
 
 ### Graceful Degradation
 - **Missing Templates**: Fallback to basic documentation structure
 - **Agent Failures**: Continue workflow with available agents
-- **Content Extraction Issues**: Skip problematic files with clear error reporting
+- **Kit MCP Issues**: Clear error messages for connection problems
+- **Content Extraction Issues**: Skip problematic files with error reporting
 - **Cross-Reference Problems**: Generate content without cross-references if needed
 
 ### Validation and Quality Assurance
@@ -1331,6 +1357,7 @@ priority: [high|medium|low]
 - [ ] Full workflow validation passes for all documentation types
 - [ ] MkDocs builds successfully with all generated content
 - [ ] Performance benchmarks meet acceptable standards
+- [ ] Kit MCP integration works correctly with symbol caching
 - [ ] Error handling gracefully manages all failure scenarios
 - [ ] Integration tests pass for all system components
 
@@ -1341,6 +1368,7 @@ priority: [high|medium|low]
 - [ ] Template compliance ensures consistent documentation quality
 - [ ] System performance is acceptable for typical documentation projects
 - [ ] Error messages and recovery processes are user-friendly
+- [ ] Kit MCP agents efficiently leverage symbol extraction caching
 
 ## Testing Strategy
 
@@ -1349,54 +1377,57 @@ priority: [high|medium|low]
 - Content extraction accuracy for different notebook and test formats
 - Cross-reference detection algorithms with sample documentation sets
 - TGDP template compliance validation with known template variations
+- Kit MCP agent workflow compliance
 
 ### Integration Tests:
 - Complete five-stage workflow with realistic documentation projects
-- Agent orchestration under various load conditions
+- Agent orchestration with Kit MCP under various conditions
 - MkDocs build process with generated content at scale
-- Template customization and compliance checking workflows
+- Template selection and compliance checking workflows
+- Symbol extraction caching effectiveness
 
 ### Manual Testing Steps:
 1. Execute complete workflow for each TGDP documentation type
 2. Verify content extraction from diverse notebook and test file formats
 3. Validate cross-reference quality and semantic appropriateness
-4. Test template customization and compliance validation
+4. Test template selection and compliance validation
 5. Confirm MkDocs integration with complex documentation structures
 6. Verify performance with large-scale documentation projects
 7. Test error handling and recovery across all failure scenarios
+8. Validate Kit MCP integration and caching behavior
 
 ## Performance Considerations
 
 ### Optimization Priorities:
 - **Agent Coordination**: Minimize overhead in three-phase orchestration
+- **Kit MCP Caching**: Maximize benefit from symbol extraction caching
 - **Content Processing**: Efficient handling of large notebooks and test suites
 - **Cross-Reference Calculation**: Fast semantic analysis of documentation relationships
 - **Template Processing**: Quick template selection and compliance validation
 
 ### Scalability Factors:
 - **Documentation Volume**: System scales with number and size of documentation files
+- **Codebase Size**: Kit MCP symbol caching enables efficient large codebase analysis
 - **Content Sources**: Performance impacts from notebook and test file processing
 - **Cross-Reference Density**: Computational complexity increases with documentation interconnections
-- **Template Customization**: Custom template processing adds overhead
 
 ## Migration Notes
 
 ### From Basic Documentation Commands:
-- Existing `.opencode/` configurations preserved and enhanced
+- Existing template/.opencode/ configurations preserved and enhanced
 - Current workflow patterns maintained with added intelligence
 - Template compliance introduced gradually with migration support
 - Content extraction capabilities added without disrupting existing processes
 
 ### TGDP Template Integration:
-- Templates copied to project during first run
-- Customization options introduced incrementally
-- Existing documentation can be retroactively analyzed for template compliance
-- Migration path provided for aligning existing content with TGDP standards
+- Templates can be embedded during copier instantiation
+- Alternatively, reference external TGDP repository
+- Template type tracked in ticket frontmatter
+- Compliance guidelines applied during review phase
 
 ## References
 
-- Original ticket: `thoughts/tickets/feature_documentation_automation_system.md`
-- Research document: `thoughts/research/2025-10-15_documentation_automation_system.md`
-- TGDP templates: `lib/tgdp-templates/index.json:1-663`
-- Agentic patterns: `lib/agentic/command/research.md:30-50`
-- Template compliance: `lib/opencode-docs/template/.opencode/agent/docs-template-analyzer.md`
+- Template location: `template/.opencode/`
+- Agent orchestration patterns: `template/.opencode/command/research.md`
+- Kit MCP integration: Codebase agent configurations in `template/.opencode/agent/`
+- TGDP templates: External reference or embedded resources
