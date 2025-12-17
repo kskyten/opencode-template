@@ -22,6 +22,108 @@ Create a comprehensive Copier template that integrates the OpenCode LLM coding s
 - Missing bootstrap content and examples
 - Agent and command descriptions need Kit MCP workflow documentation
 
+## Reference Materials in lib/ Directory
+
+**IMPORTANT FOR IMPLEMENTERS**: The `lib/` directory contains reference implementations and examples that should be studied during implementation. These are **NOT** to be copied into the `template/` directory, but serve as implementation guidance.
+
+### Available Reference Materials:
+
+#### lib/agentic/ - Complete Agentic System Example
+**Purpose**: Demonstrates a full working agentic framework implementation
+**Key Files to Study**:
+- `lib/agentic/agent/*.md` - Agent definition patterns and frontmatter structure
+- `lib/agentic/command/*.md` - Command orchestration patterns
+- `lib/agentic/src/` - TypeScript implementation of agentic system
+- `lib/agentic/AGENTS.md` - Documentation of agent responsibilities
+
+**How to Use**: Study these files to understand:
+- How to structure agent definitions with proper frontmatter
+- How to write effective agent prompts and tool assignments
+- How commands orchestrate multiple agents
+- Best practices for agent-agent communication
+
+#### lib/pylib/ - Advanced Copier Questionnaire Patterns
+**Purpose**: Shows sophisticated Copier template configuration patterns
+**Key Files to Study**:
+- `lib/pylib/copier.yml` - Advanced questionnaire with validators, conditional logic, computed variables
+- `lib/pylib/template/` - How Jinja2 templating is applied throughout a project
+
+**How to Use**: Reference for:
+- Complex questionnaire patterns with validation
+- Conditional template generation based on user choices
+- Computed variable patterns (kebab-case, snake_case conversions)
+- Multi-choice questions with dependencies
+
+#### lib/mkdocs/ - MkDocs Configuration Examples
+**Purpose**: Official MkDocs project showing comprehensive configuration
+**Key Files to Study**:
+- `lib/mkdocs/mkdocs.yml` - Full-featured MkDocs configuration
+- `lib/mkdocs/docs/` - Documentation structure and organization
+- `lib/mkdocs/mkdocs/` - Source code showing how MkDocs works internally
+
+**How to Use**: Learn from:
+- Navigation structure patterns
+- Plugin configuration options
+- Theme customization approaches
+- Documentation organization strategies
+
+#### lib/tgdp-templates/ - TGDP Documentation Template Patterns
+**Purpose**: 25+ documentation templates following Diátaxis framework
+**Key Files to Study**:
+- `lib/tgdp-templates/readme/` - README template patterns
+- `lib/tgdp-templates/how-to/` - How-to guide templates
+- `lib/tgdp-templates/tutorial/` - Tutorial structure examples
+- `lib/tgdp-templates/reference/` - Reference documentation patterns
+- `lib/tgdp-templates/concept/` - Concept/explanation templates
+- `lib/tgdp-templates/terminology-system/` - Terminology management patterns
+
+**How to Use**: Study these to understand:
+- Diátaxis framework implementation in practice
+- Documentation template structure and frontmatter
+- Content organization patterns
+- How to write effective documentation templates
+
+**IMPORTANT - TGDP Template Handling**:
+- **DO NOT** hardcode TGDP templates into `template/` directory
+- TGDP templates in `lib/tgdp-templates/` are reference materials only
+- **Final Approach**: Documentation commands/agents should reference TGDP templates externally:
+  - Either from the TGDP project directly (as a git submodule or external dependency)
+  - Or as a separate configuration users set up in their generated projects
+  - Document in agent/command descriptions where to find TGDP templates
+- Users of the generated template should configure their own TGDP template source
+
+#### lib/kit/ - Kit MCP Server Implementation
+**Purpose**: Python implementation of the Kit MCP server for codebase analysis
+**Key Files to Study**:
+- `lib/kit/src/` - MCP tool implementations
+- `lib/kit/README.md` - Kit MCP capabilities and usage
+
+**How to Use**: Understand:
+- What Kit MCP tools are available
+- How to document Kit MCP workflows in agent descriptions
+- What capabilities to reference in command orchestration
+
+### Using Reference Materials Effectively:
+
+**DO**:
+- Study patterns and approaches in `lib/` examples
+- Reference specific file:line locations when documenting implementation decisions
+- Learn from existing implementations before creating new patterns
+- Use `lib/` examples to validate your design choices
+
+**DO NOT**:
+- Copy `lib/` directory contents into `template/` directory
+- Include `lib/` references in the final generated project files
+- Hardcode paths to `lib/` in template files
+- Assume users will have access to `lib/` directory
+
+**Pattern for Implementation**:
+1. Study relevant `lib/` examples for the feature you're implementing
+2. Extract the pattern/approach (not the literal code)
+3. Adapt the pattern to fit the template's needs
+4. Implement in `template/` with Jinja2 templating as needed
+5. Document your decisions referencing the `lib/` files you studied
+
 ### Kit MCP Integration:
 - **Mandatory workflow**: open_repository → get_file_tree → extract_symbols (cached!) → search/analyze
 - **Available tools**: search_code, grep_code, extract_symbols, find_symbol_usages, get_file_content, deep_research_package
@@ -52,21 +154,54 @@ A complete Copier template that users can run to instantly set up a structured L
 - Adding team collaboration features (future enhancement)
 - Creating language-specific variants (keeping language-agnostic base)
 - Managing external dependency directories (users manage their own external references)
+- **Copying lib/ directory contents into template/** (lib/ is for implementer reference only)
+- **Hardcoding TGDP templates into template/** (users configure external TGDP template source)
 
 ## Implementation Approach
 
 The implementation follows a modular approach building from core template infrastructure to integrated documentation and bootstrap content. Each phase builds on the previous while maintaining backward compatibility and allowing incremental testing.
+
+### Key Distinction: Reference vs Template
+
+**CRITICAL**: Understand the difference between reference materials and template output:
+
+- **lib/ directory**: Reference implementations for IMPLEMENTERS to study
+  - Contains complete working examples (lib/agentic/, lib/mkdocs/, lib/pylib/)
+  - Shows patterns and best practices to learn from
+  - NEVER copied into template/ or the final generated project
+  - Used to understand "how things work" before implementing
+
+- **template/ directory**: What users get when they run `copier copy`
+  - Contains Jinja2-templated files that generate user projects
+  - Project-specific, customized based on questionnaire answers
+  - NO references to lib/ directory in final output
+  - Self-contained and ready to use
+
+**Example Workflow**:
+1. Implementer reads lib/agentic/agent/codebase-analyzer.md to understand agent structure
+2. Implementer extracts the PATTERN (frontmatter, responsibilities, tool usage)
+3. Implementer creates template/.opencode/agent/codebase-analyzer.md.jinja
+4. Template includes Jinja2 variables ({{ project_name }}) for customization
+5. User runs `copier copy` and gets customized agent file (no lib/ references)
 
 ## Phase 1: Enhanced Copier Configuration
 
 ### Overview
 Transform the minimal `copier.yml` into a comprehensive questionnaire that collects project metadata and preferences.
 
+### Reference Implementation:
+Study `lib/pylib/copier.yml` for advanced patterns:
+- Complex validation patterns (lib/pylib/copier.yml:15-45 - validator examples)
+- Computed variables using Jinja2 filters (lib/pylib/copier.yml:50-65)
+- Conditional question logic with `when:` clause (lib/pylib/copier.yml:70-90)
+- Multi-choice questions with dependencies
+
 ### Changes Required:
 
 #### 1. Copier Configuration File
 **File**: `copier.yml`
 **Changes**: Replace single line with full questionnaire
+**Reference**: lib/pylib/copier.yml for questionnaire patterns
 
 ```yaml
 _subdirectory: template
@@ -181,11 +316,20 @@ include_examples:
 ### Overview
 Create comprehensive MkDocs integration with project-specific configuration, directory structure, and navigation framework.
 
+### Reference Implementation:
+Study `lib/mkdocs/` for MkDocs configuration patterns:
+- `lib/mkdocs/mkdocs.yml` - Comprehensive configuration with all features enabled
+- `lib/mkdocs/docs/` - Documentation structure and organization (concepts, how-to, reference)
+- Navigation patterns from lib/mkdocs/mkdocs.yml:8-45
+- Plugin configuration examples lib/mkdocs/mkdocs.yml:50-80
+- Theme customization patterns lib/mkdocs/mkdocs.yml:15-30
+
 ### Changes Required:
 
 #### 1. MkDocs Configuration Generation
 **File**: `template/mkdocs.yml.jinja`
 **Changes**: Create templated MkDocs configuration
+**Reference**: lib/mkdocs/mkdocs.yml for configuration structure
 
 ```yaml
 site_name: "{{ project_name }}"
@@ -364,11 +508,21 @@ yarn-error.log*
 ### Overview
 Transform static agentic system files into templated configurations with project-specific variables and Kit MCP integration documentation.
 
+### Reference Implementation:
+Study `lib/agentic/` for agent and command patterns:
+- `lib/agentic/agent/*.md` - Agent definition structure, frontmatter, and prompts
+- `lib/agentic/command/*.md` - Command orchestration and agent coordination
+- `lib/agentic/AGENTS.md` - Documentation of agent responsibilities and patterns
+- Agent frontmatter patterns: lib/agentic/agent/codebase-analyzer.md:1-5
+- Tool assignment examples: lib/agentic/agent/*.md (model and tools configuration)
+- Command task delegation: lib/agentic/command/*.md (how commands use Task tool with agents)
+
 ### Changes Required:
 
 #### 1. Codebase Agent Configuration with Kit MCP
 **File**: `template/.opencode/agent/codebase-analyzer.md.jinja`
 **Changes**: Add project-specific context and Kit MCP workflow
+**Reference**: lib/agentic/agent/codebase-analyzer.md for agent structure
 
 ```markdown
 ---
@@ -478,6 +632,10 @@ Always provide file:line references in your analysis.
 #### 3. Enhanced Command Templates with Kit MCP Integration
 **File**: `template/.opencode/command/research.md.jinja`
 **Changes**: Reference Kit MCP agents and document workflow
+**Reference**: 
+- lib/agentic/command/research.md - Command structure and agent orchestration patterns
+- lib/agentic/command/plan.md - Multi-agent coordination examples
+- lib/agentic/AGENTS.md - Understanding agent responsibilities
 
 ```markdown
 ---
@@ -588,11 +746,42 @@ Always include specific file:line references and actionable findings.
 ### Overview
 Create example content and getting-started materials that demonstrate the complete workflow and ensure all components work together seamlessly.
 
+### Reference Implementation:
+Study documentation template patterns:
+- `lib/tgdp-templates/` - 25+ documentation templates following Diátaxis framework
+  - **IMPORTANT**: These are reference materials ONLY - do NOT copy into template/
+  - Study structure and patterns, not literal content
+  - Document where users should get TGDP templates (external dependency)
+- README patterns: lib/tgdp-templates/readme/
+- How-to guides: lib/tgdp-templates/how-to/
+- Tutorial structure: lib/tgdp-templates/tutorial/
+- Reference docs: lib/tgdp-templates/reference/
+- Concept explanations: lib/tgdp-templates/concept/
+- Frontmatter patterns: lib/tgdp-templates/*/template.md (YAML frontmatter structure)
+
+### TGDP Integration Strategy:
+**DO NOT hardcode TGDP templates into template/ directory.**
+
+Instead, document in commands/agents:
+1. Where users can find TGDP templates (e.g., https://gitlab.com/tgdp/templates)
+2. How to configure TGDP template source in their project
+3. Recommended approach: git submodule or external dependency
+4. Example: "Configure TGDP templates path in .opencode/agentic.json"
+
+Reference lib/tgdp-templates/ to understand:
+- What documentation template patterns look like
+- How Diátaxis framework is applied
+- What frontmatter fields are useful
+- How to structure different doc types
+
+Then create lightweight examples in template/ that show the pattern without hardcoding all templates.
+
 ### Changes Required:
 
 #### 1. Example Documentation
 **File**: `template/docs/getting-started.md.jinja` (if include_examples)
 **Changes**: Comprehensive getting-started guide
+**Reference**: lib/tgdp-templates/quickstart/ for getting-started patterns
 
 ```markdown
 # Getting Started with {{ project_name }}
@@ -699,6 +888,25 @@ Follow the Diátaxis framework:
 3. **Reference**: Information-oriented technical descriptions
 4. **Explanation/Concepts**: Understanding-oriented background
 
+### Using TGDP Templates (Optional)
+
+TGDP (The Good Docs Project) provides high-quality documentation templates:
+
+1. **Configure TGDP template source** (recommended approaches):
+   - Add as git submodule: `git submodule add https://gitlab.com/tgdp/templates docs-templates`
+   - Clone separately and configure path in `.opencode/agentic.json`
+   - Reference online templates directly in documentation commands
+
+2. **Agent/Command Integration**:
+   - Documentation agents can reference TGDP templates when creating new docs
+   - Configure template path in project settings
+   - Use TGDP patterns for consistent documentation quality
+
+3. **Available Template Types**:
+   - README, Contributing Guide, API Reference, How-to Guides
+   - Tutorials, Concept Explanations, Release Notes, and more
+   - See: https://gitlab.com/tgdp/templates
+
 ### Building Documentation
 
 ```bash
@@ -733,6 +941,7 @@ For more information, see:
 #### 2. Example Ticket Template
 **File**: `template/{{ thoughts_dir }}/tickets/example_feature_request.md.jinja` (if include_examples)
 **Changes**: Demonstrate ticket structure
+**Reference**: lib/tgdp-templates/bug-report/ and lib/tgdp-templates/readme/ for frontmatter patterns
 
 ```markdown
 ---
@@ -816,6 +1025,7 @@ Follow the Diátaxis framework for documentation patterns.
 #### 3. Example Research Document
 **File**: `template/{{ thoughts_dir }}/research/example_research_findings.md.jinja` (if include_examples)
 **Changes**: Show research output format with Kit MCP usage
+**Reference**: lib/tgdp-templates/ for documentation structure patterns (concepts, reference)
 
 ```markdown
 ---
@@ -903,6 +1113,7 @@ Used deep_research_package to explore:
 #### 4. Documentation Templates
 **File**: `template/docs/about/contributing.md.jinja`
 **Changes**: Project-specific contributing guide
+**Reference**: lib/tgdp-templates/contributing-guide/ for contributing guide patterns
 
 ```markdown
 # Contributing to {{ project_name }}
@@ -1065,10 +1276,21 @@ For questions, contact {{ author_name }} at {{ author_email }}.
 
 ## References
 
+### Project Documentation:
 - Original ticket: `thoughts/tickets/feature_agentic_copier_template.md`
 - Research document: `thoughts/research/2025-10-15_agentic_copier_template_system.md`
+
+### Reference Implementations (lib/ directory):
+- **Agentic System**: lib/agentic/ - Complete agentic framework implementation
+- **Copier Patterns**: lib/pylib/copier.yml - Advanced questionnaire and templating
+- **MkDocs Config**: lib/mkdocs/mkdocs.yml - Comprehensive MkDocs configuration
+- **TGDP Templates**: lib/tgdp-templates/ - 25+ documentation templates (reference only, NOT to be copied)
+- **Kit MCP**: lib/kit/ - Kit MCP server implementation and capabilities
+
+### External Documentation:
 - OpenCode documentation: https://opencode.ai/docs
 - Kit MCP server documentation (project-specific)
 - MkDocs configuration: https://www.mkdocs.org/user-guide/configuration/
 - Diátaxis framework: https://diataxis.fr/
 - Copier documentation: https://copier.readthedocs.io/
+- TGDP templates project: https://gitlab.com/tgdp/templates
